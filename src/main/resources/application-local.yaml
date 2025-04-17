@@ -1,0 +1,4 @@
+application:
+  python:
+    source-file-path: src/main/resources/scripts
+    command: python

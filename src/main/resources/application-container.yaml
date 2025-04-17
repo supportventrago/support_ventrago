@@ -1,0 +1,4 @@
+application:
+  python:
+    source-file-path: /opt/app
+    command: python3
