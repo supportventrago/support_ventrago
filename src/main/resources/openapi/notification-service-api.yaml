@@ -1,0 +1,52 @@
+openapi: 3.0.3
+
+servers:
+  - url: https://localhost:8080
+
+tags:
+  - name: notification-service
+
+info:
+  title: Notification Service
+  description: Сервис по по отправке уведомлений о необходимости пополнить баланс
+  version: 0.0.1
+
+paths:
+  /api/v1/notification-about-balance:
+    post:
+      tags:
+        - notification-about-balance
+      operationId: notificationAboutBalance
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/Notification"
+      responses:
+        200:
+          description: OK
+
+components:
+  schemas:
+    Notification:
+      type: object
+      properties:
+        currentBalance:
+          type: number
+          format: int64
+          example: 100000000
+          description: Текущий баланс счета в копейках
+        predictionBalance:
+          type: number
+          format: int64
+          example: 150000000
+          description: Прогнозируемый баланс счета в копейках
+        delta:
+          type: number
+          format: float
+          example: 50000000
+          description: Сумма на сколько надо пополнить баланс счета в копейках
+        precision:
+          type: integer
+          example: 80
+          description: Процент точности прогноза

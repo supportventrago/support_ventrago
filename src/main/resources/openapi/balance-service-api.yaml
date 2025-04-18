@@ -1,0 +1,90 @@
+openapi: 3.0.3
+
+servers:
+  - url: https://localhost:8080
+
+tags:
+  - name: balance-service
+
+info:
+  title: Balance Service
+  description: Сервис по статистике баланса счета
+  version: 0.0.1
+
+paths:
+  /api/v1/balance-range:
+    get:
+      tags:
+        - balance-range
+      operationId: getBalanceRange
+      parameters:
+        - name: start
+          description: Дата и время начала (включительно) интервала времени выборки баланса
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: end
+          description: Дата окончания (включительно) интервала времени выборки баланса
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: step
+          description: Шаг выборки баланса (в секундах)
+          in: query
+          required: true
+          schema:
+            type: number
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Data"
+
+components:
+  schemas:
+    Data:
+      type: object
+      properties:
+        balanceList:
+          type: array
+          description: Массив балансов
+          items:
+            $ref: '#/components/schemas/Balance'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    Pagination:
+      type: object
+      description: Объект пагинации
+      properties:
+        pageIndex:
+          type: integer
+          example: 1
+        sizePage:
+          type: integer
+          example: 5
+        totalPages:
+          type: integer
+          example: 50
+
+    Balance:
+      type: object
+      description: Объект баланса
+      properties:
+        time:
+          description: Дата и время баланса в формате "2018-03-20T09:12:28Z"
+          type: string
+          format: date-time
+          example: 2018-03-20T09:12:28Z
+        value:
+          description: Сумма на балансе в копейках
+          type: number
+          format: int64
+          example: 100000000

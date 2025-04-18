@@ -1,0 +1,75 @@
+openapi: 3.0.3
+
+servers:
+  - url: https://localhost:8080
+
+tags:
+  - name: calendar-service
+
+info:
+  title: Calendar Service
+  description: Сервис по предоставлению рабочего времени для проведения операций пополнения баланса
+  version: 0.0.1
+
+paths:
+  /api/v1/calendar:
+    get:
+      tags:
+        - calendar
+      operationId: getCalendar
+      parameters:
+        - name: monthsBeforeToday
+          description: Количество месяцев до текущей даты
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: monthsAfterToday
+          description: Количество месяцев после текущей даты
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Calendar"
+
+components:
+  schemas:
+    Calendar:
+      type: object
+      properties:
+        startDate:
+          description: Начало возвращаемого календаря рабочего времени
+          type: string
+          format: date
+          example: 2025-01-18
+        endDate:
+          description: Окончание возвращаемого календаря рабочего времени
+          type: string
+          format: date
+          example: 2025-06-18
+        workingTimeIntervals:
+          description: Массив интервалов рабочего времени за выбранный период
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkingTimeInterval"
+
+    WorkingTimeInterval:
+      type: object
+      description: Временной интервал работы организаций
+      properties:
+        timeStartInterval:
+          description: Начало временного интервала (включительно)
+          type: string
+          format: date-time
+          example: 2025-04-18T06:00:00Z
+        timeEndInterval:
+          description: Окончание временного интервала (не включительно)
+          type: string
+          format: date-time
+          example: 2025-04-18T15:00:00Z
