@@ -43,33 +43,42 @@ components:
     Calendar:
       type: object
       properties:
-        startDate:
-          description: Начало возвращаемого календаря рабочего времени
-          type: string
-          format: date
-          example: 2025-01-18
-        endDate:
-          description: Окончание возвращаемого календаря рабочего времени
-          type: string
-          format: date
-          example: 2025-06-18
-        workingTimeIntervals:
+        data:
           description: Массив интервалов рабочего времени за выбранный период
           type: array
           items:
             $ref: "#/components/schemas/WorkingTimeInterval"
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    Pagination:
+      type: object
+      description: Объект пагинации
+      properties:
+        pageIndex:
+          description: Номер страницы
+          type: integer
+          example: 1
+        sizePage:
+          description: Количество элементов на странице
+          type: integer
+          example: 5
+        totalPages:
+          description: Количество страниц
+          type: integer
+          example: 50
 
     WorkingTimeInterval:
       type: object
-      description: Временной интервал работы организаций
+      description: Временной интервал работы организаций (для интервала в течении одного дня указывается одинаковая дата в start и end)
       properties:
-        timeStartInterval:
-          description: Начало временного интервала (включительно)
+        start:
+          description: Дата и время начала интервала работы организации (включительно)
           type: string
           format: date-time
           example: 2025-04-18T06:00:00Z
-        timeEndInterval:
-          description: Окончание временного интервала (не включительно)
+        end:
+          description: Дата и время окончания интервала работы организации (не включительно)
           type: string
           format: date-time
           example: 2025-04-18T15:00:00Z

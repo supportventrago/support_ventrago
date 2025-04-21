@@ -65,12 +65,15 @@ components:
       description: Объект пагинации
       properties:
         pageIndex:
+          description: Номер страницы
           type: integer
           example: 1
         sizePage:
+          description: Количество элементов на странице
           type: integer
           example: 5
         totalPages:
+          description: Количество страниц
           type: integer
           example: 50
 
