@@ -28,6 +28,20 @@ management:
 
 application:
   external-service:
+    balance-service:
+      base-url: ${BALANCE_SERVICE_BASE_URL}
+      get-balance-range: ${BALANCE_SERVICE_GET_BALANCE_RANGE_PATH:/api/v1/balance-range}
+      count-months-for-selection: ${BALANCE_SERVICE_COUNT_MONTHS_FOR_SELECTION:3}
+      step-for-selection: ${BALANCE_SERVICE_STEP_FOR_SELECTION:3600}
+      pagination:
+        start-page-index: ${BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX:1}
+        size-page: ${BALANCE_SERVICE_PAGINATION_SIZE_PAGE:50}
+    notification-service:
+      base-url: ${NOTIFICATION_SERVICE_BASE_URL}
+      send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
+    calendar-service:
+      base-url: ${CALENDAR_SERVICE_BASE_URL}
+      get-calendar: ${CALENDAR_SERVICE_GET_CALENDAR_PATH:/api/v1/calendar}
     prometheus:
       base-url: ${PROMETHEUS_BASE_URL}
       get-metrics-path: ${PROMETHEUS_GET_METRICS_PATH:/api/v1/query_range}

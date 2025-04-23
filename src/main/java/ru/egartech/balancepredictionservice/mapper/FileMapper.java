@@ -1,7 +1,7 @@
 package ru.egartech.balancepredictionservice.mapper;
 
 import org.mapstruct.Mapper;
-import ru.egartech.balancepredictionservice.dto.MetricDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -13,7 +13,7 @@ public interface FileMapper {
 
     String PATTERN = "yyyy-MM-dd HH:mm:ss";
 
-    default String mapMetricDtoToStringCsv(MetricDto metricDto) {
+    default String mapMetricDtoToStringCsv(BalanceDto metricDto) {
         String time = metricDto.getTime().format(DateTimeFormatter.ofPattern(PATTERN));
         String value = metricDto.getValue().toString();
         return Stream.of(time, value).map(this::escapeSpecialCharacters).collect(Collectors.joining(","));

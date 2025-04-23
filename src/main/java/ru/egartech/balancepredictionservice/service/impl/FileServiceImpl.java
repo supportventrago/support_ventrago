@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import ru.egartech.balancepredictionservice.dto.MetricDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.exception.FileException;
 import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.service.FileService;
@@ -30,7 +30,7 @@ public class FileServiceImpl implements FileService {
     private final FileMapper fileMapper;
 
     @Override
-    public void writeToCsvFile(List<MetricDto> balanceList) {
+    public void writeToCsvFile(List<BalanceDto> balanceList) {
         String fullPath = csvFilePath + SLASH + csvFileName;
         log.debug("Начат процесс сохранения данных в csv файл по пути {}", fullPath);
         File csvOutputFile = new File(fullPath);

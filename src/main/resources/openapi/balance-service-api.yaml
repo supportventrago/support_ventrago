@@ -39,6 +39,22 @@ paths:
           schema:
             type: number
             format: int64
+        - name: pageIndex
+          description: Номер страницы пагинации
+          in: query
+          required: false
+          schema:
+            type: number
+            format: int64
+            default: 1
+        - name: sizePage
+          description: Количество элементов на странице пагинации
+          in: query
+          required: false
+          schema:
+            type: number
+            format: int64
+            default: 50
       responses:
         200:
           description: OK

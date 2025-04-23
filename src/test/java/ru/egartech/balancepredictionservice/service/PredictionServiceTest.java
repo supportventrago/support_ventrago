@@ -7,7 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-import ru.egartech.balancepredictionservice.dto.MetricDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.PredictionDto;
 import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.mapper.PredictionMapper;
@@ -45,16 +45,16 @@ public class PredictionServiceTest {
         ReflectionTestUtils.setField(fileService, "csvFilePath", csvFilePath);
 
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
-        MetricDto metricDto1 = new MetricDto();
+        BalanceDto metricDto1 = new BalanceDto();
         metricDto1.setTime(now.minusHours(3));
         metricDto1.setValue(1000000L);
-        MetricDto metricDto2 = new MetricDto();
+        BalanceDto metricDto2 = new BalanceDto();
         metricDto2.setTime(now.minusHours(2));
         metricDto2.setValue(800000L);
-        MetricDto metricDto3 = new MetricDto();
+        BalanceDto metricDto3 = new BalanceDto();
         metricDto3.setTime(now.minusHours(1));
         metricDto3.setValue(500000L);
-        List<MetricDto> metricDtos = List.of(metricDto1, metricDto2, metricDto3);
+        List<BalanceDto> metricDtos = List.of(metricDto1, metricDto2, metricDto3);
         fileService.writeToCsvFile(metricDtos);
     }
     

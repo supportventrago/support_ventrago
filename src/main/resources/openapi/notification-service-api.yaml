@@ -43,7 +43,7 @@ components:
           description: Прогнозируемый баланс счета в копейках
         delta:
           type: number
-          format: float
+          format: int64
           example: 50000000
           description: Сумма на сколько надо пополнить баланс счета в копейках
         precision:

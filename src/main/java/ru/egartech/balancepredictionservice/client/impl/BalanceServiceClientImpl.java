@@ -1,0 +1,49 @@
+package ru.egartech.balancepredictionservice.client.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
+import ru.egartech.balancepredictionservice.exception.WebClientException;
+import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+
+import java.time.LocalDate;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class BalanceServiceClientImpl implements BalanceServiceClient {
+
+    @Value("${application.external-service.balance-service.base-url}")
+    private String baseUrl;
+    @Value("${application.external-service.balance-service.get-balance-range}")
+    private String path;
+
+    private final WebClient webClient;
+
+    @Override
+    public BalanceDataResponseModel getBalanceRange(LocalDate start, LocalDate end, int step, int pageIndex, int sizePage) {
+        log.debug("Выполняется вызов к внешнему сервису BalanceService");
+        BalanceDataResponseModel response = webClient.get()
+                .uri(baseUrl, uriBuilder -> uriBuilder
+                        .path(path)
+                        .queryParam("start", start)
+                        .queryParam("end", end)
+                        .queryParam("step", step)
+                        .queryParam("pageIndex", pageIndex)
+                        .queryParam("sizePage", sizePage)
+                        .build())
+                .retrieve()
+                .onStatus(HttpStatusCode::isError,
+                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
+                .bodyToMono(new ParameterizedTypeReference<BalanceDataResponseModel>() {})
+                .block();
+        log.debug("Получен ответ от BalanceService: {}", response);
+        return response;
+    }
+}

@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-public class MetricDto {
+public class BalanceDto {
     private LocalDateTime time;
     private Long value;
 }

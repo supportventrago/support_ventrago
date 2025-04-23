@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.egartech.balancepredictionservice.dto.MetricDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,7 +21,7 @@ public class FileMapperTest {
 
     @Test
     void mapDtoToModel_happyPath() {
-        MetricDto metricDto = new MetricDto();
+        BalanceDto metricDto = new BalanceDto();
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         metricDto.setTime(now.minusHours(3));
         metricDto.setValue(1000000L);
