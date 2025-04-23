@@ -3,14 +3,6 @@ spring:
     active: ${APPLICATION_PROFILE:container}
   application:
     name: ${APPLICATION_NAME:balance-prediction-service}
-  mail:
-    host: ${MAIL_HOST}
-    port: ${MAIL_PORT}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
 
 server:
   port: ${APPLICATION_PORT:8080}
@@ -18,7 +10,6 @@ server:
 logging:
   level:
     root: ${APPLICATION_LOGGING:info}
-
 
 management:
   endpoint:
@@ -42,19 +33,10 @@ application:
     calendar-service:
       base-url: ${CALENDAR_SERVICE_BASE_URL}
       get-calendar: ${CALENDAR_SERVICE_GET_CALENDAR_PATH:/api/v1/calendar}
-    prometheus:
-      base-url: ${PROMETHEUS_BASE_URL}
-      get-metrics-path: ${PROMETHEUS_GET_METRICS_PATH:/api/v1/query_range}
-      metric-name: ${PROMETHEUS_METRIC_NAME}
-      count-months-for-selection: ${PROMETHEUS_COUNT_MONTHS_FOR_SELECTION:3}
-      step-for-selection: ${PROMETHEUS_STEP_FOR_SELECTION:1h}
-    integration-service:
-      base-url: ${INTEGRATION_SERVICE_BASE_URL}
-      get-metrics-path: ${INTEGRATION_SERVICE_GET_METRICS_PATH:/api/v1/query_range}
-
-  mail:
-    send-to: ${MAIL_SEND_TO}
-    send-cc: ${MAIL_SEND_COPY:}
+      months-before-today: ${CALENDAR_SERVICE_MONTHS_BEFORE_TODAY:3}
+      months-after-today: ${CALENDAR_SERVICE_MONTHS_AFTER_TODAY:1}
+      page-index: ${CALENDAR_SERVICE_PAGE_INDEX:1}
+      size-page: ${CALENDAR_SERVICE_SIZE_PAGE:50}
 
   scheduler:
     check-balance-job: ${SCHEDULER_CHECK_BALANCE_JOB:0/15 * * * * *}

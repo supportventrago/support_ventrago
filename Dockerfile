@@ -4,7 +4,7 @@ RUN python -m pip install pandas statsmodels scipy holidays --break-system-packa
 RUN mkdir /opt/app
 COPY ./target/*.jar /opt/app/app.jar
 COPY ./src/main/resources/scripts/prediction-script.py /opt/app/prediction-script.py
-COPY ./src/main/resources/scripts/balance-metrics.csv /opt/app/balance-metrics.csv
+#COPY ./src/main/resources/scripts/balance-metrics.csv /opt/app/balance-metrics.csv
 CMD ["java", "-jar", "/opt/app/app.jar"]
 
 # ****************** сборка модульной JDK (первая версия) ****************

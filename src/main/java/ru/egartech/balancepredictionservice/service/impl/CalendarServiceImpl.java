@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.client.CalendarServiceClient;
 import ru.egartech.balancepredictionservice.dto.WorkingTimeIntervalDto;
@@ -17,10 +18,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CalendarServiceImpl implements CalendarService {
 
-    private int monthsBeforeToday = 3;
-    private int monthsAfterToday = 1;
-    private int pageIndex = 1;
-    private int sizePage = 50;
+    @Value("${application.external-service.calendar-service.months-before-today}")
+    private int monthsBeforeToday;
+    @Value("${application.external-service.calendar-service.months-after-today}")
+    private int monthsAfterToday;
+    @Value("${application.external-service.calendar-service.page-index}")
+    private int pageIndex;
+    @Value("${application.external-service.calendar-service.size-page}")
+    private int sizePage;
 
     private final CalendarServiceClient calendarServiceClient;
     private final CalendarMapper calendarMapper;
