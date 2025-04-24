@@ -40,7 +40,7 @@ public class BalanceServiceImpl implements BalanceService {
         List<BalanceDto> balanceDtos = new ArrayList<>(balanceMapper.mapModelListToDtoList(balanceDataResponseModel.getBalanceList()));
         int totalPages = balanceDataResponseModel.getPagination().getTotalPages();
         if (totalPages > 1) {
-            for (int i = 2; i < totalPages; i++) {
+            for (int i = 2; i <= totalPages; i++) {
                 BalanceDataResponseModel secondBalanceDataResponseModel =
                         balanceServiceClient.getBalanceRange(start, end, step, i, balanceDataResponseModel.getPagination().getSizePage());
                 balanceDtos.addAll(balanceMapper.mapModelListToDtoList(secondBalanceDataResponseModel.getBalanceList()));

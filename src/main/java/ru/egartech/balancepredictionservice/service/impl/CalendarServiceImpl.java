@@ -37,7 +37,7 @@ public class CalendarServiceImpl implements CalendarService {
         List<WorkingTimeIntervalDto> workingTimeIntervalDtos = new ArrayList<>(calendarMapper.mapModelListToDtoList(calendarModel.getData()));
         int totalPages = calendarModel.getPagination().getTotalPages();
         if (totalPages > 1) {
-            for (int i = 2; i < totalPages; i++) {
+            for (int i = 2; i <= totalPages; i++) {
                 CalendarModel secondCalendarModel =
                         calendarServiceClient.getCalendar(monthsBeforeToday, monthsAfterToday, i, calendarModel.getPagination().getSizePage());
                 workingTimeIntervalDtos.addAll(calendarMapper.mapModelListToDtoList(secondCalendarModel.getData()));
