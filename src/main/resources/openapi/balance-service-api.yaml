@@ -18,6 +18,15 @@ paths:
         - balance-range
       operationId: getBalanceRange
       parameters:
+        - name: balanceProvider
+          description: источник получения баланса (в каком банке находится счет)
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - ALFA_BANK
+              - NANDUQ_BANK
         - name: start
           description: Дата и время начала (включительно) интервала времени выборки баланса
           in: query

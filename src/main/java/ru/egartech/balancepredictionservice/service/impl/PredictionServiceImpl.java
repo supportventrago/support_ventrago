@@ -4,9 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.PredictionDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.PredictionMapper;
+import ru.egartech.balancepredictionservice.service.FileService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 
 import java.io.BufferedReader;
@@ -27,12 +29,13 @@ public class PredictionServiceImpl implements PredictionService {
     @Value("${application.python.source-file-path}")
     private String scriptFolder;
 
-
+    private final FileService fileService;
     private final PredictionMapper predictionMapper;
 
     @Override
-    public PredictionDto createPrediction() {
+    public PredictionDto createPrediction(List<BalanceDto> balanceDtos) {
         log.debug("Начало работы метода createPrediction() сервиса PredictionServiceImpl");
+        fileService.writeToCsvFile(balanceDtos);
         PredictionDto prediction;
         try {
             ProcessBuilder processBuilder = new ProcessBuilder(command, scriptName);

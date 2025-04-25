@@ -8,6 +8,7 @@ import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 
 import java.time.LocalDate;
@@ -32,17 +33,20 @@ public class BalanceServiceImpl implements BalanceService {
     private final BalanceMapper balanceMapper;
 
     @Override
-    public List<BalanceDto> getBalance() {
+    public List<BalanceDto> getBalance(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода getMetrics() сервиса MetricsServiceImpl");
         LocalDate end = LocalDate.now();
         LocalDate start = end.minusMonths(countMonths);
-        BalanceDataResponseModel balanceDataResponseModel = balanceServiceClient.getBalanceRange(start, end, step, startPageIndex, sizePage);
-        List<BalanceDto> balanceDtos = new ArrayList<>(balanceMapper.mapModelListToDtoList(balanceDataResponseModel.getBalanceList()));
+        BalanceDataResponseModel balanceDataResponseModel =
+                balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
+        List<BalanceDto> balanceDtos =
+                new ArrayList<>(balanceMapper.mapModelListToDtoList(balanceDataResponseModel.getBalanceList()));
         int totalPages = balanceDataResponseModel.getPagination().getTotalPages();
         if (totalPages > 1) {
             for (int i = 2; i <= totalPages; i++) {
+                int currentSizePage = balanceDataResponseModel.getPagination().getSizePage();
                 BalanceDataResponseModel secondBalanceDataResponseModel =
-                        balanceServiceClient.getBalanceRange(start, end, step, i, balanceDataResponseModel.getPagination().getSizePage());
+                        balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, i, currentSizePage);
                 balanceDtos.addAll(balanceMapper.mapModelListToDtoList(secondBalanceDataResponseModel.getBalanceList()));
             }
         }

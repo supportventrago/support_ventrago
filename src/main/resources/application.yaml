@@ -39,7 +39,8 @@ application:
       size-page: ${CALENDAR_SERVICE_SIZE_PAGE:50}
 
   scheduler:
-    check-balance-job: ${SCHEDULER_CHECK_BALANCE_JOB:0/15 * * * * *}
+    check-balance-alfa-job: ${SCHEDULER_CHECK_BALANCE_ALFA_JOB:0/15 * * * * *}
+    check-balance-nanduq-job: ${SCHEDULER_CHECK_BALANCE_NANDUQ_JOB:0/15 * * * * *}
 
   python:
     script-name: prediction-script.py

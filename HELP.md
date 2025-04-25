@@ -26,4 +26,5 @@
 * CALENDAR_SERVICE_SIZE_PAGE кол-во элементов на странице пагинации, default: 50
 
 
-* SCHEDULER_CHECK_BALANCE_JOB крон рассчета прогнозирования баланса, default: 0/15 * * * * *   каждые 15 минут
+* SCHEDULER_CHECK_BALANCE_ALFA_JOB крон рассчета прогнозирования баланса счета в Альфа Банке, default: 0/15 * * * * *   каждые 15 минут
+* SCHEDULER_CHECK_BALANCE_NANDUQ_JOB крон рассчета прогнозирования баланса счета в NANDUQ Банке, default: 0/15 * * * * *   каждые 15 минут

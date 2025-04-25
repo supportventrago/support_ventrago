@@ -11,6 +11,7 @@ import reactor.core.publisher.Mono;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
 
 import java.time.LocalDate;
 
@@ -27,11 +28,17 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
     private final WebClient webClient;
 
     @Override
-    public BalanceDataResponseModel getBalanceRange(LocalDate start, LocalDate end, int step, int pageIndex, int sizePage) {
+    public BalanceDataResponseModel getBalanceRange(BalanceProvider balanceProvider,
+                                                    LocalDate start,
+                                                    LocalDate end,
+                                                    int step,
+                                                    int pageIndex,
+                                                    int sizePage) {
         log.debug("Выполняется вызов к внешнему сервису BalanceService");
         BalanceDataResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(path)
+                        .queryParam("balanceProvider", balanceProvider)
                         .queryParam("start", start)
                         .queryParam("end", end)
                         .queryParam("step", step)

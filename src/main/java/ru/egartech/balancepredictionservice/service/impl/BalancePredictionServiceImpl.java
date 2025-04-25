@@ -5,12 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.PredictionDto;
-import ru.egartech.balancepredictionservice.dto.WorkingTimeIntervalDto;
-import ru.egartech.balancepredictionservice.exception.BusinessException;
-import ru.egartech.balancepredictionservice.service.*;
+import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
+import ru.egartech.balancepredictionservice.service.BalancePredictionService;
+import ru.egartech.balancepredictionservice.service.BalanceService;
+import ru.egartech.balancepredictionservice.service.NotificationService;
+import ru.egartech.balancepredictionservice.service.PredictionService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -18,25 +19,18 @@ import java.util.Optional;
 public class BalancePredictionServiceImpl implements BalancePredictionService {
 
     private final BalanceService balanceService;
-    private final CalendarService calendarService;
-    private final FileService fileService;
     private final PredictionService predictionService;
     private final NotificationService notificationService;
 
-
     @Override
-    public void balancePrediction() {
-        log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService");
+    public void balancePrediction(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
         log.debug("Получение баланса из BalanceService");
-        List<BalanceDto> balanceDtos = balanceService.getBalance();
-
-        log.debug("Получение рабочего времени организации");
-        List<WorkingTimeIntervalDto> calendar = calendarService.getCalendar();
+        List<BalanceDto> balanceDtos = balanceService.getBalance(balanceProvider);
 
         log.debug("Анализ данных и построение прогнозов");
-        fileService.writeToCsvFile(balanceDtos);
-        PredictionDto prediction = predictionService.createPrediction();
+        PredictionDto prediction = predictionService.createPrediction(balanceDtos);
 
         log.debug("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
         switch (prediction.getStatus()) {
