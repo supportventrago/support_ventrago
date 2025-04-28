@@ -31,6 +31,13 @@ components:
     Notification:
       type: object
       properties:
+        balanceProvider:
+          type: string
+          enum:
+            - ALFA_BANK
+            - NANDUQ_BANK
+          example: ALFA_BANK
+          description: источник получения баланса (в каком банке находится счет)
         currentBalance:
           type: number
           format: int64
