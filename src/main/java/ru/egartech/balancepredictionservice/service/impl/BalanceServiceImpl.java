@@ -4,16 +4,27 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
+import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
+import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
+import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
-import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
+import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Slf4j
 @Service
@@ -31,15 +42,16 @@ public class BalanceServiceImpl implements BalanceService {
 
     private final BalanceServiceClient balanceServiceClient;
     private final BalanceMapper balanceMapper;
+    private final BalanceRepository balanceRepository;
 
     @Override
-    public List<BalanceDto> getBalance(BalanceProvider balanceProvider) {
-        log.debug("Начало работы метода getMetrics() сервиса MetricsServiceImpl");
+    public List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
         LocalDate end = LocalDate.now();
         LocalDate start = end.minusMonths(countMonths);
         BalanceDataResponseModel balanceDataResponseModel =
                 balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
-        List<BalanceDto> balanceDtos =
+        List<BalanceMetricDto> balanceDtos =
                 new ArrayList<>(balanceMapper.mapModelListToDtoList(balanceDataResponseModel.getBalanceList()));
         int totalPages = balanceDataResponseModel.getPagination().getTotalPages();
         if (totalPages > 1) {
@@ -50,7 +62,55 @@ public class BalanceServiceImpl implements BalanceService {
                 balanceDtos.addAll(balanceMapper.mapModelListToDtoList(secondBalanceDataResponseModel.getBalanceList()));
             }
         }
-        log.debug("Окончание работы метода getMetrics() сервиса MetricsServiceImpl");
+        log.debug("Окончание работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
         return balanceDtos;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BalanceDto getLastBalance(BalanceProvider balanceProvider) {
+        log.debug("Начало получения последнего баланса из БД, счет: {}", balanceProvider);
+        BalanceEntity balanceEntity = balanceRepository.findFirstByBalanceProviderOrderByTimestampDesc(balanceProvider)
+                .orElseThrow();
+        BalanceDto balanceDto = balanceMapper.mapEntityToDto(balanceEntity);
+        log.debug("Окончание получения последнего баланса из БД, баланс: {}", balanceDto);
+        return balanceDto;
+    }
+
+    @Override
+    @Transactional
+    public void saveBalance(BalanceDto balanceDto) {
+        log.debug("Начало сохранения баланса в БД, баланс: {}", balanceDto);
+        BalanceEntity balanceEntity = balanceMapper.mapDtoToEntity(balanceDto);
+        balanceRepository.save(balanceEntity);
+        log.debug("Окончание сохранения баланса в БД");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isBalanceReplenishedOrIsNewBalance(BalanceProvider balanceProvider, List<BalanceMetricDto> balanceMetrics) {
+        log.debug("Начало метода определения пополнялся ли баланс счета в {}", balanceProvider);
+        Optional<BalanceEntity> optionalBalanceEntity = balanceRepository.findFirstByBalanceProviderOrderByTimestampDesc(balanceProvider);
+        if (optionalBalanceEntity.isEmpty()) {
+            log.debug("Записей пополнения баланса на счет {} не найдено. Счет можно пополнить.", balanceProvider);
+            return true;
+        }
+        BalanceDto lastBalance = balanceMapper.mapEntityToDto(optionalBalanceEntity.get());
+        Map<LocalDateTime, Long> mapBalanceMetrics =
+                balanceMetrics.stream().collect(Collectors.toMap(BalanceMetricDto::getTime, BalanceMetricDto::getValue));
+        List<LocalDateTime> keys = mapBalanceMetrics.keySet().stream()
+                .sorted(Comparator.reverseOrder())
+                .filter(key -> key.isAfter(lastBalance.getTimestamp())).toList();
+        List<Long> values = keys.stream()
+                .map(mapBalanceMetrics::get)
+                .toList();
+        boolean result = IntStream.range(0, values.size() - 1)
+                .mapToObj(i -> values.get(i) > values.get(i + 1))
+                .anyMatch(value -> value);
+        log.debug("Окончание метода определения пополнения баланса счета в {}. Статус пополнения баланса: {}", balanceProvider, result);
+        return result;
+    }
+
+
+
 }

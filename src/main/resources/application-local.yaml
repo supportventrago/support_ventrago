@@ -1,3 +1,8 @@
+logging:
+  level:
+    javax.management.remote.rmi: off
+    sun.rmi: off
+
 application:
   python:
     source-file-path: src/main/resources/scripts

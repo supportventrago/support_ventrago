@@ -1,0 +1,30 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20250425_add_balance_table" author="melkin">
+        <preConditions>
+            <not>
+                <tableExists tableName="balance"/>
+            </not>
+        </preConditions>
+        <createTable tableName="balance">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="balance_provider" type="varchar(50)">
+            </column>
+            <column name="current_balance" type="BIGINT">
+            </column>
+            <column name="prediction_balance" type="BIGINT">
+            </column>
+            <column name="balance_replenishment" type="BIGINT">
+            </column>
+            <column name="prediction_status" type="varchar(50)">
+            </column>
+            <column name="precision_percentage" type="int">
+            </column>
+            <column name="timestamp" type="TIMESTAMP">
+            </column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

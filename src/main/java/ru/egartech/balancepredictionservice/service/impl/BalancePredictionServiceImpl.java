@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
-import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
+import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.NotificationService;
@@ -27,20 +27,24 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
         log.debug("Получение баланса из BalanceService");
-        List<BalanceDto> balanceDtos = balanceService.getBalance(balanceProvider);
+        List<BalanceMetricDto> balanceMetrics = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
 
         log.debug("Анализ данных и построение прогнозов");
-        PredictionDto prediction = predictionService.createPrediction(balanceDtos);
+        BalanceDto balance = predictionService.createPrediction(balanceMetrics);
+        balance.setBalanceProvider(balanceProvider);
 
         log.debug("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
-        switch (prediction.getStatus()) {
+        switch (balance.getPredictionStatus()) {
             case UP_BALANCE -> {
-                log.debug("По результатам расчета необходимо пополнить баланс");
-                notificationService.sendNotification(prediction);
+                if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetrics)) {
+                    log.debug("По результатам расчета необходимо пополнить баланс");
+                    notificationService.sendNotification(balance);
+                    balanceService.saveBalance(balance);
+                }
             }
             case NOTHING -> log.debug("По результатам расчета баланс пополнять не требуется");
         }
 
-        log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService");
+        log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
     }
 }

@@ -7,16 +7,18 @@ import holidays
 import os
 import glob
 import warnings
+import argparse
 
 warnings.filterwarnings("ignore")
 
-# === Очистка лишних CSV-файлов (кроме входного) ===
-for filename in glob.glob("*.csv"):
-    if not filename.startswith("balance-metrics"):
-        os.remove(filename)
+# === Получение аргументов командной строки ===
+parser = argparse.ArgumentParser("simple_example")
+parser.add_argument("input_data_filename", nargs="?", help="Name of the file with input data for calculation", type=str, default="balance-metrics.csv")
+args = parser.parse_args()
+print(args.input_data_filename)
 
 # === 1. Загрузка и подготовка данных ===
-df = pd.read_csv("balance-metrics.csv")
+df = pd.read_csv(args.input_data_filename)
 df.columns = [col.strip() for col in df.columns]
 
 # Обработка имён столбцов
@@ -144,6 +146,12 @@ print(f"outputDelta={delta}")
 print(f"outputStatus={status}")
 print(f"outputPrecision={int(precision)}")
 
+# print(f"outputCurrentBalance=1562545400")
+# print(f"outputPredictionBalance=1623856975")
+# print(f"outputDelta=61311575")
+# print(f"outputStatus=UP_BALANCE")
+# print(f"outputPrecision=97")
+
 # === 9. Визуализация ===
 # import matplotlib.pyplot as plt
 #
@@ -163,3 +171,7 @@ print(f"outputPrecision={int(precision)}")
 # plt.grid(True)
 # plt.tight_layout()
 # plt.show()
+
+# === Очистка CSV-файлов ===
+for filename in glob.glob("*.csv"):
+    os.remove(filename)

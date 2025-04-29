@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.client.NotificationServiceClient;
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.mapper.NotificationMapper;
 import ru.egartech.balancepredictionservice.model.notification.NotificationModel;
 import ru.egartech.balancepredictionservice.service.NotificationService;
@@ -18,10 +18,10 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationMapper notificationMapper;
 
     @Override
-    public void sendNotification(PredictionDto prediction) {
+    public void sendNotification(BalanceDto balance) {
         log.debug("Начало работы метода sendNotification() сервиса NotificationServiceImpl");
         NotificationModel notificationModel
-                = notificationMapper.mapDtoToModel(prediction);
+                = notificationMapper.mapDtoToModel(balance);
         notificationServiceClient.sendNotification(notificationModel);
         log.debug("Окончание работы метода sendNotification() сервиса NotificationServiceImpl");
     }

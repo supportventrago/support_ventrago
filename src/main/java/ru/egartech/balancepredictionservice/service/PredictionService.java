@@ -1,12 +1,12 @@
 package ru.egartech.balancepredictionservice.service;
 
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 
 import java.util.List;
 
 public interface PredictionService {
 
-    PredictionDto createPrediction(List<BalanceDto> balanceDtos);
+    BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos);
 
 }

@@ -1,7 +1,7 @@
 package ru.egartech.balancepredictionservice.service;
 
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 
 public interface NotificationService {
-    void sendNotification(PredictionDto balance);
+    void sendNotification(BalanceDto balance);
 }

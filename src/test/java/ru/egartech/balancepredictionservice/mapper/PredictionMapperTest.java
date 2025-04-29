@@ -4,8 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.egartech.balancepredictionservice.dto.BalanceDto;
+import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -24,14 +25,14 @@ public class PredictionMapperTest {
 
     @Test
     void mapDtoToModel_happyPath() {
-        BalanceDto metricDto = new BalanceDto();
+        BalanceMetricDto metricDto = new BalanceMetricDto();
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         metricDto.setTime(now.minusHours(3));
         metricDto.setValue(1000000L);
         BigDecimal expectedCurrentBalance = BigDecimal.valueOf(500000).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         BigDecimal expectedPredictionBalance = BigDecimal.valueOf(1054166).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         BigDecimal expectedDelta = BigDecimal.valueOf(554166).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        PredictionDto.PredictionStatus expectedStatus = PredictionDto.PredictionStatus.UP_BALANCE;
+        PredictionStatus expectedStatus = PredictionStatus.UP_BALANCE;
         Integer expectedPrecision = 62;
         List<String> rowData = List.of(
                 "Shapiro-Wilk: stat = 0.8073, p = 0.1321",

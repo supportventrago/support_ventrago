@@ -5,9 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
-import ru.egartech.balancepredictionservice.mapper.PredictionMapper;
+import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.service.FileService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 
@@ -30,15 +30,15 @@ public class PredictionServiceImpl implements PredictionService {
     private String scriptFolder;
 
     private final FileService fileService;
-    private final PredictionMapper predictionMapper;
+    private final BalanceMapper balanceMapper;
 
     @Override
-    public PredictionDto createPrediction(List<BalanceDto> balanceDtos) {
+    public BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos) {
         log.debug("Начало работы метода createPrediction() сервиса PredictionServiceImpl");
-        fileService.writeToCsvFile(balanceDtos);
-        PredictionDto prediction;
+        String fullDataFileName = fileService.writeToCsvFile(balanceDtos);
+        BalanceDto balance;
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder(command, scriptName);
+            ProcessBuilder processBuilder = new ProcessBuilder(command, scriptName, fullDataFileName);
             processBuilder.directory(new File(scriptFolder));
             Process process = processBuilder.start();
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
@@ -47,12 +47,12 @@ public class PredictionServiceImpl implements PredictionService {
                     .reduce((str1, str2) -> String.join(",\n", str1, str2))
                     .orElse("");
             log.debug("Логи python скрипта:\n{}", rowDataString);
-            prediction = predictionMapper.mapListStringToPredictionDto(rowData);
-            log.debug("Обработанные данные от python скрипта: {}", prediction);
+            balance = balanceMapper.mapListStringToPredictionDto(rowData);
+            log.debug("Обработанные данные от python скрипта: {}", balance);
         } catch (IOException e) {
             throw new ExternalCommandException("python скрипт, сообщение - " + e.getMessage());
         }
         log.debug("Окончание работы метода createPrediction() сервиса PredictionServiceImpl");
-        return prediction;
+        return balance;
     }
 }

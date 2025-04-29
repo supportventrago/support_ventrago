@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.mapper;
 
 import org.mapstruct.Mapper;
 import ru.egartech.balancepredictionservice.dto.PredictionDto;
+import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 
 import java.math.BigDecimal;
@@ -40,7 +41,7 @@ public interface PredictionMapper {
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
         prediction.setDelta(BigDecimal.valueOf(Long.parseLong(keyValueMap.get(OUTPUT_DELTA)))
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
-        prediction.setStatus(PredictionDto.PredictionStatus.valueOf(keyValueMap.get(OUTPUT_STATUS)));
+        prediction.setStatus(PredictionStatus.valueOf(keyValueMap.get(OUTPUT_STATUS)));
         prediction.setPrecision(Integer.valueOf(keyValueMap.get(OUTPUT_PRECISION)));
         return prediction;
     }

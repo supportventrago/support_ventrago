@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.dto;
 
 import lombok.Data;
 import lombok.ToString;
+import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 
 import java.math.BigDecimal;
 
@@ -13,9 +14,4 @@ public class PredictionDto {
     private BigDecimal delta;
     private PredictionStatus status;
     private Integer precision;
-
-    public enum PredictionStatus {
-        UP_BALANCE,
-        NOTHING
-    }
 }

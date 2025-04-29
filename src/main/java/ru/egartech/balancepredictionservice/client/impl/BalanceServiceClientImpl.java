@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
-import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
 
 import java.time.LocalDate;
 

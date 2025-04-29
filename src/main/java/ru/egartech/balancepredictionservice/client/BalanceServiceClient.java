@@ -1,7 +1,7 @@
 package ru.egartech.balancepredictionservice.client;
 
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
-import ru.egartech.balancepredictionservice.model.balance.BalanceProvider;
 
 import java.time.LocalDate;
 
