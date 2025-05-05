@@ -71,8 +71,9 @@ public class PredictionServiceTest {
         ReflectionTestUtils.setField(predictionService, "scriptFolder", scriptFolder);
 
         List<BalanceMetricDto> metricDtos = List.of(new BalanceMetricDto());
+        int countHours = 24;
 
-        BalanceDto balance = predictionService.createPrediction(metricDtos);
+        BalanceDto balance = predictionService.createPrediction(metricDtos, countHours);
 
         verify(predictionMapper, times(1)).mapListStringToPredictionDto(any());
         assertEquals(PredictionStatus.UP_BALANCE, balance.getPredictionStatus());

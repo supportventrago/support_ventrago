@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface PredictionService {
 
-    BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos);
+    BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos, long countHoursPrediction);
 
 }

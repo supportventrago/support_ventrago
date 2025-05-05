@@ -8,10 +8,10 @@
             </not>
         </preConditions>
         <createTable tableName="balance">
-            <column name="id" type="uuid">
+            <column name="id" type="UUID">
                 <constraints primaryKey="true" nullable="false" />
             </column>
-            <column name="balance_provider" type="varchar(50)">
+            <column name="balance_provider" type="VARCHAR(50)">
             </column>
             <column name="current_balance" type="BIGINT">
             </column>
@@ -19,9 +19,11 @@
             </column>
             <column name="balance_replenishment" type="BIGINT">
             </column>
-            <column name="prediction_status" type="varchar(50)">
+            <column name="count_hours_prediction" type="INT">
             </column>
-            <column name="precision_percentage" type="int">
+            <column name="prediction_status" type="VARCHAR(50)">
+            </column>
+            <column name="precision_percentage" type="INT">
             </column>
             <column name="timestamp" type="TIMESTAMP">
             </column>

@@ -38,6 +38,9 @@ public class BalanceEntity {
     @Column(name = "balance_replenishment")
     private Long balanceReplenishment;
 
+    @Column(name = "count_hours_prediction")
+    private Integer countHoursPrediction;
+
     @Column(name = "prediction_status")
     @Enumerated(EnumType.STRING)
     private PredictionStatus predictionStatus;

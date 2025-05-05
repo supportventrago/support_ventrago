@@ -33,12 +33,16 @@ public class PredictionServiceImpl implements PredictionService {
     private final BalanceMapper balanceMapper;
 
     @Override
-    public BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos) {
+    public BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos, long countHoursPrediction) {
         log.debug("Начало работы метода createPrediction() сервиса PredictionServiceImpl");
-        String fullDataFileName = fileService.writeToCsvFile(balanceDtos);
+        String commandInputDataFilename = fileService.writeToCsvFile(balanceDtos);
+        String commandCountHoursPrediction = String.valueOf(countHoursPrediction);
+        log.debug("Вызов python скрипта следующей командой: {} {} {} {}",
+                command, scriptName, commandInputDataFilename, commandCountHoursPrediction);
         BalanceDto balance;
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder(command, scriptName, fullDataFileName);
+            ProcessBuilder processBuilder =
+                    new ProcessBuilder(command, scriptName, commandInputDataFilename, commandCountHoursPrediction);
             processBuilder.directory(new File(scriptFolder));
             Process process = processBuilder.start();
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));

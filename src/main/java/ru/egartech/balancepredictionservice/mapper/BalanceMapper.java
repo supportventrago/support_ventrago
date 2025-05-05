@@ -20,10 +20,12 @@ public interface BalanceMapper {
     String OUTPUT_CURRENT_BALANCE = "outputCurrentBalance";
     String OUTPUT_PREDICTION_BALANCE = "outputPredictionBalance";
     String OUTPUT_DELTA = "outputDelta";
+    String OUTPUT_COUNT_HOURS_PREDICTION = "outputCountHoursPrediction";
     String OUTPUT_STATUS = "outputStatus";
     String OUTPUT_PRECISION = "outputPrecision";
-    String REGEX = "=";
     List<String> searchKeys = List.of(OUTPUT_CURRENT_BALANCE, OUTPUT_PREDICTION_BALANCE, OUTPUT_DELTA, OUTPUT_STATUS, OUTPUT_PRECISION);
+    String REGEX = "=";
+    String NEW_LINE_SYMBOL = "\n";
 
     List<BalanceMetricDto> mapModelListToDtoList(List<BalanceModel> balanceModels);
 
@@ -45,7 +47,7 @@ public interface BalanceMapper {
                 .filter(kvArray -> searchKeys.stream().anyMatch(kv -> kv.equals(kvArray[0])))
                 .collect(Collectors.toMap(kv -> kv[0], kv -> kv[1]));
         String rowDataString = rowData.stream()
-                .reduce((str1, str2) -> String.join(",\n", str1, str2))
+                .reduce((str1, str2) -> String.join(NEW_LINE_SYMBOL, str1, str2))
                 .orElse("");
         if(keyValueMap.isEmpty()) {
             throw new ExternalCommandException("python скрипт отработал некорректно. Логи скрипта:\n" + rowDataString);
@@ -54,6 +56,7 @@ public interface BalanceMapper {
         balance.setCurrentBalance(Long.parseLong(keyValueMap.get(OUTPUT_CURRENT_BALANCE)));
         balance.setPredictionBalance(Long.parseLong(keyValueMap.get(OUTPUT_PREDICTION_BALANCE)));
         balance.setBalanceReplenishment(Long.parseLong(keyValueMap.get(OUTPUT_DELTA)));
+        balance.setCountHoursPrediction(Integer.parseInt(keyValueMap.get(OUTPUT_COUNT_HOURS_PREDICTION)));
         balance.setPredictionStatus(PredictionStatus.valueOf(keyValueMap.get(OUTPUT_STATUS)));
         balance.setPrecisionPercentage(Integer.valueOf(keyValueMap.get(OUTPUT_PRECISION)));
         return balance;

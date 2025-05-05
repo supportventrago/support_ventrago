@@ -16,6 +16,7 @@ public class BalanceDto {
     private Long currentBalance;
     private Long predictionBalance;
     private Long balanceReplenishment;
+    private Integer countHoursPrediction;
     private PredictionStatus predictionStatus;
     private Integer precisionPercentage;
     private LocalDateTime timestamp;

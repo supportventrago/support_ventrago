@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
+import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
 @Slf4j
 @Component
@@ -14,6 +15,7 @@ import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 public class SchedulerService {
 
     private final BalancePredictionService balancePredictionService;
+    private final ProductionCalendarService productionCalendarService;
 
 //    @Scheduled(cron = "-")
 //    @Scheduled(fixedDelay = 1000000)
@@ -38,4 +40,25 @@ public class SchedulerService {
         balancePredictionService.balancePrediction(BalanceProvider.NANDUQ_BANK);
         log.debug("Джоба проверки баланса в NanduQ-Банке закончила работу");
     }
+
+    @Scheduled(cron = "${application.scheduler.production-calendar.fill-next-year-job}")
+    @SchedulerLock(name = "fillProductionCalendarJob",
+            lockAtLeastFor = "${application.scheduler.production-calendar.lock-at-least-for}",
+            lockAtMostFor = "${application.scheduler.production-calendar.lock-at-most-for}")
+    public void fillProductionCalendarJob() {
+        log.debug("Джоба заполнения производственного календаря стартонула");
+        productionCalendarService.fillCalendarFromNextYear();
+        log.debug("Джоба заполнения производственного календаря закончила работу");
+    }
+
+    @Scheduled(initialDelay = 0)
+    @SchedulerLock(name = "fillProductionCalendarFromCurrentYearJob",
+            lockAtLeastFor = "PT3M",
+            lockAtMostFor = "PT5M")
+    public void fillProductionCalendarFromCurrentYearJob() {
+        log.debug("Разовая джоба заполнения производственного календаря за текущий год стартонула");
+        productionCalendarService.fillCalendarFromCurrentYear();
+        log.debug("Разовая джоба заполнения производственного календаря за текущий год закончила работу");
+    }
+
 }

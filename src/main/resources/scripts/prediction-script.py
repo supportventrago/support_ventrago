@@ -13,12 +13,14 @@ warnings.filterwarnings("ignore")
 
 # === Получение аргументов командной строки ===
 parser = argparse.ArgumentParser("simple_example")
-parser.add_argument("input_data_filename", nargs="?", help="Name of the file with input data for calculation", type=str, default="balance-metrics.csv")
+parser.add_argument("inputDataFilename", nargs="?", help="Name of the file with input data for calculation", type=str, default="balance-metrics.csv")
+parser.add_argument("inputCountHoursPrediction", nargs="?", help="Number of hours to calculate the prediction", type=int, default="24")
 args = parser.parse_args()
-print(args.input_data_filename)
+print(f"inputDataFilename={args.inputDataFilename}")
+print(f"inputCountHoursPrediction={args.inputCountHoursPrediction}")
 
 # === 1. Загрузка и подготовка данных ===
-df = pd.read_csv(args.input_data_filename)
+df = pd.read_csv(args.inputDataFilename)
 df.columns = [col.strip() for col in df.columns]
 
 # Обработка имён столбцов
@@ -102,7 +104,7 @@ else:
     print("Heteroscedasticity DETECTED (p <= 0.1)")
 
 # === 7. Прогноз ===
-future_index = pd.date_range(df_hourly.index[-1] + pd.Timedelta(hours=1), periods=168, freq="H")
+future_index = pd.date_range(df_hourly.index[-1] + pd.Timedelta(hours=1), periods=args.inputCountHoursPrediction, freq="H")
 future_risk = []
 future_highlight_dates = []
 for dt in future_index:
@@ -123,13 +125,13 @@ for dt in future_index:
         future_risk.append(1.0)
 
 future_exog = pd.Series(future_risk, index=future_index)
-forecast = results.get_forecast(steps=168, exog=future_exog)
+forecast = results.get_forecast(steps=args.inputCountHoursPrediction, exog=future_exog)
 forecast_values = forecast.predicted_mean
 forecast_values.index = future_index
 forecast_values.to_csv("forecast_week.csv")
 
 # === 8. Точность прогноза (процентная) ===
-historical_mean = df_hourly.tail(168).mean()
+historical_mean = df_hourly.tail(args.inputCountHoursPrediction).mean()
 forecast_mean = forecast_values.mean()
 precision = 100 - abs(forecast_mean - historical_mean) / historical_mean * 100
 print(f"Forecast precision: {precision:.2f}%")
@@ -143,6 +145,7 @@ status = "UP_BALANCE" if delta > 0 else "NOTHING"
 print(f"outputCurrentBalance={current_balance}")
 print(f"outputPredictionBalance={predicted_balance}")
 print(f"outputDelta={delta}")
+print(f"outputCountHoursPrediction={args.inputCountHoursPrediction}")
 print(f"outputStatus={status}")
 print(f"outputPrecision={int(precision)}")
 

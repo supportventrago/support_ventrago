@@ -10,6 +10,7 @@ import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.NotificationService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
+import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ import java.util.List;
 public class BalancePredictionServiceImpl implements BalancePredictionService {
 
     private final BalanceService balanceService;
+    private final ProductionCalendarService productionCalendarService;
     private final PredictionService predictionService;
     private final NotificationService notificationService;
 
@@ -29,8 +31,11 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.debug("Получение баланса из BalanceService");
         List<BalanceMetricDto> balanceMetrics = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
 
+        log.debug("Анализ производственного календаря на предмет количества часов до следующего рабочего дня");
+        long countHours = productionCalendarService.getCountHoursToWorkDay();
+
         log.debug("Анализ данных и построение прогнозов");
-        BalanceDto balance = predictionService.createPrediction(balanceMetrics);
+        BalanceDto balance = predictionService.createPrediction(balanceMetrics, countHours);
         balance.setBalanceProvider(balanceProvider);
 
         log.debug("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");

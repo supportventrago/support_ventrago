@@ -3,5 +3,6 @@
 
     <include file="classpath:liquibase/changelog/20250425_add_shedlock_table.xml" relativeToChangelogFile="false" />
     <include file="classpath:liquibase/changelog/20250428_add_balance_table.xml" relativeToChangelogFile="false" />
+    <include file="classpath:liquibase/changelog/20250505_add_production_calendar_table.xml" relativeToChangelogFile="false" />
 
 </databaseChangeLog>
