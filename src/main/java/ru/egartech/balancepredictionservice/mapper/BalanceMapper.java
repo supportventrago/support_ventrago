@@ -23,7 +23,13 @@ public interface BalanceMapper {
     String OUTPUT_COUNT_HOURS_PREDICTION = "outputCountHoursPrediction";
     String OUTPUT_STATUS = "outputStatus";
     String OUTPUT_PRECISION = "outputPrecision";
-    List<String> searchKeys = List.of(OUTPUT_CURRENT_BALANCE, OUTPUT_PREDICTION_BALANCE, OUTPUT_DELTA, OUTPUT_STATUS, OUTPUT_PRECISION);
+    List<String> searchKeys = List.of(
+            OUTPUT_CURRENT_BALANCE,
+            OUTPUT_PREDICTION_BALANCE,
+            OUTPUT_DELTA,
+            OUTPUT_COUNT_HOURS_PREDICTION,
+            OUTPUT_STATUS,
+            OUTPUT_PRECISION);
     String REGEX = "=";
     String NEW_LINE_SYMBOL = "\n";
 
