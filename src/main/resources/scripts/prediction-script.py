@@ -4,174 +4,133 @@ import statsmodels.api as sm
 from scipy.stats import shapiro
 from statsmodels.stats.diagnostic import het_arch
 import holidays
-import os
-import glob
 import warnings
-import argparse
 
 warnings.filterwarnings("ignore")
 
-# === Получение аргументов командной строки ===
-parser = argparse.ArgumentParser("simple_example")
-parser.add_argument("inputDataFilename", nargs="?", help="Name of the file with input data for calculation", type=str, default="balance-metrics.csv")
-parser.add_argument("inputCountHoursPrediction", nargs="?", help="Number of hours to calculate the prediction", type=int, default="24")
-args = parser.parse_args()
-print(f"inputDataFilename={args.inputDataFilename}")
-print(f"inputCountHoursPrediction={args.inputCountHoursPrediction}")
+# === Константы ===
+import sys
+
+# Получение горизонта прогноза из аргументов командной строки
+DEFAULT_DATA_FILENAME = "balance-metrics.csv"
+DATA_FILENAME = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DATA_FILENAME
+DEFAULT_FORECAST_HOURS = 24
+FORECAST_HOURS = int(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_FORECAST_HOURS
+ORDER = (1, 1, 1)
+SEASONAL_ORDER = (1, 1, 1, 24)
+MANUAL_RISK_MAP = {"02-22": 2.0, "02-23": 2.5, "12-31": 2.2, "01-01": 2.8, "01-07": 1.8}
+DEFAULT_RISK = 1.0
+HOLIDAY_RISK = 1.3
+NEAR_HOLIDAY_RISK = 1.15
+TWO_DAYS_LATER_HOLIDAY_RISK = 1.05
+CUSTOM_DAY_OFF_RISK = 1.6
+
+# === Вспомогательные функции ===
+def clean_outliers(series: pd.Series) -> pd.Series:
+    q1 = series.quantile(0.25)
+    q3 = series.quantile(0.75)
+    iqr = q3 - q1
+    upper_bound = q3 + 1.5 * iqr
+    median = series[(series >= q1 - 1.5 * iqr) & (series <= upper_bound)].median()
+    return series.apply(lambda x: median if x > upper_bound else x)
+
+def calculate_holiday_risk(index, ru_holidays, manual_map) -> list:
+    risks = []
+    for date in index:
+        day = date.normalize()
+        day_str = date.strftime("%m-%d")
+        if day_str in manual_map:
+            risks.append(manual_map[day_str])
+        elif day in ru_holidays:
+            risks.append(HOLIDAY_RISK)
+        elif day - pd.Timedelta(days=1) in ru_holidays or day + pd.Timedelta(days=1) in ru_holidays:
+            risks.append(NEAR_HOLIDAY_RISK)
+        elif day + pd.Timedelta(days=2) in ru_holidays:
+            risks.append(TWO_DAYS_LATER_HOLIDAY_RISK)
+        else:
+            risks.append(DEFAULT_RISK)
+    return risks
+
+def classify_forecast(current, forecast) -> str:
+    return "UP_BALANCE" if forecast > current else "NOTHING"
 
 # === 1. Загрузка и подготовка данных ===
-df = pd.read_csv(args.inputDataFilename)
+df = pd.read_csv(DATA_FILENAME)
 df.columns = [col.strip() for col in df.columns]
-
-# Обработка имён столбцов
-if "Value" not in df.columns:
-    if "Баланс" in df.columns:
-        df.rename(columns={"Баланс": "Value"}, inplace=True)
-    else:
-        raise ValueError("CSV must contain either 'Value' or 'Баланс' column")
-
-if "Time" not in df.columns:
-    raise ValueError("CSV must contain 'Time' column")
-
+df.rename(columns={"Баланс": "Value"}, inplace=True)
+df["Value"] = pd.to_numeric(df["Value"], errors="coerce")
 df["Time"] = pd.to_datetime(df["Time"])
 df.set_index("Time", inplace=True)
-df["Value"] = pd.to_numeric(df["Value"], errors="coerce")
-df = df.dropna(subset=["Value"])
+df.dropna(subset=["Value"], inplace=True)
 
-# === 2. Очистка выбросов ===
-q1 = df["Value"].quantile(0.25)
-q3 = df["Value"].quantile(0.75)
-iqr = q3 - q1
-lower_bound = q1 - 1.5 * iqr
-upper_bound = q3 + 1.5 * iqr
-median_value = df[(df["Value"] >= lower_bound) & (df["Value"] <= upper_bound)]["Value"].median()
-df.loc[df["Value"] > upper_bound, "Value"] = median_value
 
-df.to_csv("cleaned-balance.csv")
+# === 3. Очистка выбросов ===
+df["Value"] = clean_outliers(df["Value"])
 
-# === 3. Праздничные коэффициенты ===
+# === 4. Праздничные коэффициенты ===
 ru_holidays = holidays.Russia(years=range(df.index.year.min(), df.index.year.max() + 2))
-manual_risk_map = {"02-22": 2.0, "02-23": 2.5, "12-31": 2.2, "01-01": 2.8, "01-07": 1.8}
-risk_coef = []
-highlight_dates = []
+df["holiday_risk_coef"] = calculate_holiday_risk(df.index, ru_holidays, MANUAL_RISK_MAP)
 
-for date in df.index:
-    day_str = date.strftime("%m-%d")
-    if day_str in manual_risk_map:
-        risk_coef.append(manual_risk_map[day_str])
-        highlight_dates.append(date)
-    elif date.normalize() in ru_holidays:
-        risk_coef.append(1.3)
-        highlight_dates.append(date)
-    elif date.normalize() - pd.Timedelta(days=1) in ru_holidays or date.normalize() + pd.Timedelta(days=1) in ru_holidays:
-        risk_coef.append(1.15)
-        highlight_dates.append(date)
-    elif date.normalize() + pd.Timedelta(days=2) in ru_holidays:
-        risk_coef.append(1.05)
-        highlight_dates.append(date)
-    else:
-        risk_coef.append(1.0)
-
-df["holiday_risk_coef"] = risk_coef
-
-# === 4. Агрегация ===
+# === 5. Агрегация ===
 df_hourly = df["Value"].resample("H").mean()
 risk_hourly = df["holiday_risk_coef"].resample("H").mean()
-df_hourly = df_hourly[df_hourly > 0]
-risk_hourly = risk_hourly.loc[df_hourly.index]
 
-# === 5. SARIMA-модель ===
-order = (1, 1, 1)
-seasonal_order = (1, 1, 1, 24)
-model = sm.tsa.statespace.SARIMAX(df_hourly, exog=risk_hourly, order=order, seasonal_order=seasonal_order,
+# Удаляем строки с пропущенными значениями в любом из двух источников
+combined = pd.concat([df_hourly, risk_hourly], axis=1).dropna()
+df_hourly = combined.iloc[:, 0]
+risk_hourly = combined.iloc[:, 1]
+
+# === 6. Обучение модели ===
+split_index = int(len(df_hourly) * 0.8)
+train_data, test_data = df_hourly[:split_index], df_hourly[split_index:]
+train_risk, test_risk = risk_hourly[:split_index], risk_hourly[split_index:]
+
+model = sm.tsa.statespace.SARIMAX(train_data, exog=train_risk, order=ORDER, seasonal_order=SEASONAL_ORDER,
                                    enforce_stationarity=False, enforce_invertibility=False)
 results = model.fit()
 
-# === 6. Проверка остатков ===
-residuals = results.resid.dropna()
-stat, p_value = shapiro(residuals)
-print(f"Shapiro-Wilk: stat = {stat:.4f}, p = {p_value:.4f}")
-if p_value > 0.1:
-    print("The remains are normal (p > 0.1)")
-else:
-    print("The remains are NOT normal (p <= 0.1)")
+# === 7. Тест ===
+forecast_test = results.get_forecast(steps=len(test_data), exog=test_risk)
+forecast_test_values = forecast_test.predicted_mean
+test_precision = 100 - np.mean(np.abs(forecast_test_values.mean() - test_data.mean()) / test_data.mean()) * 100
 
-arch_test = het_arch(residuals)
-print(f"ARCH test: p = {arch_test[1]:.4f}")
-if arch_test[1] > 0.1:
-    print("Homoscedasticity confirmed (p > 0.1)")
-else:
-    print("Heteroscedasticity DETECTED (p <= 0.1)")
-
-# === 7. Прогноз ===
-future_index = pd.date_range(df_hourly.index[-1] + pd.Timedelta(hours=1), periods=args.inputCountHoursPrediction, freq="H")
-future_risk = []
-future_highlight_dates = []
-for dt in future_index:
-    day_str = dt.strftime("%m-%d")
-    if day_str in manual_risk_map:
-        future_risk.append(manual_risk_map[day_str])
-        future_highlight_dates.append(dt)
-    elif dt.normalize() in ru_holidays:
-        future_risk.append(1.6)
-        future_highlight_dates.append(dt)
-    elif dt.normalize() - pd.Timedelta(days=1) in ru_holidays or dt.normalize() + pd.Timedelta(days=1) in ru_holidays:
-        future_risk.append(1.3)
-        future_highlight_dates.append(dt)
-    elif dt.normalize() + pd.Timedelta(days=2) in ru_holidays:
-        future_risk.append(1.15)
-        future_highlight_dates.append(dt)
-    else:
-        future_risk.append(1.0)
-
+# === 8. Прогноз ===
+future_index = pd.date_range(df_hourly.index[-1] + pd.Timedelta(hours=1), periods=FORECAST_HOURS, freq="H")
+future_risk = calculate_holiday_risk(future_index, ru_holidays, MANUAL_RISK_MAP)
 future_exog = pd.Series(future_risk, index=future_index)
-forecast = results.get_forecast(steps=args.inputCountHoursPrediction, exog=future_exog)
-forecast_values = forecast.predicted_mean
-forecast_values.index = future_index
-forecast_values.to_csv("forecast_week.csv")
+forecast_future = results.get_forecast(steps=FORECAST_HOURS, exog=future_exog)
+forecast_future_values = forecast_future.predicted_mean
 
-# === 8. Точность прогноза (процентная) ===
-historical_mean = df_hourly.tail(args.inputCountHoursPrediction).mean()
-forecast_mean = forecast_values.mean()
-precision = 100 - abs(forecast_mean - historical_mean) / historical_mean * 100
-print(f"Forecast precision: {precision:.2f}%")
+# === 9. Сохранение ===
+df.to_csv("cleaned-balance.csv")
+forecast_future_values.to_csv(f"forecast_{FORECAST_HOURS}h.csv")
 
-# # === 9. Вывод результатов для Java ===
+# === 10. Формирование итогов ===
 current_balance = int(df_hourly[-1])
-predicted_balance = int(forecast_values.mean())
+predicted_balance = int(forecast_future_values.mean())
 delta = predicted_balance - current_balance
-status = "UP_BALANCE" if delta > 0 else "NOTHING"
+status = classify_forecast(current_balance, predicted_balance)
 
 print(f"outputCurrentBalance={current_balance}")
 print(f"outputPredictionBalance={predicted_balance}")
 print(f"outputDelta={delta}")
-print(f"outputCountHoursPrediction={args.inputCountHoursPrediction}")
+print(f"outputCountHoursPrediction={FORECAST_HOURS}")
 print(f"outputStatus={status}")
-print(f"outputPrecision={int(precision)}")
+print(f"outputPrecision={int(test_precision)}")
 
-# print(f"outputCurrentBalance=1562545400")
-# print(f"outputPredictionBalance=1623856975")
-# print(f"outputDelta=61311575")
-# print(f"outputStatus=UP_BALANCE")
-# print(f"outputPrecision=97")
-
-# === 9. Визуализация ===
+# Визуализация
 # import matplotlib.pyplot as plt
 #
 # plt.figure(figsize=(14, 6))
-# plt.plot(df_hourly.index, df_hourly, label="Historical (hourly)", color="blue", alpha=0.6)
-# plt.plot(forecast_values.index, forecast_values, label="Forecast (7 days)", color="red")
-#
-# for dt in highlight_dates:
-#     plt.axvspan(dt, dt + pd.Timedelta(hours=1), color="green", alpha=0.3)
-# for dt in future_highlight_dates:
-#     plt.axvspan(dt, dt + pd.Timedelta(hours=1), color="green", alpha=0.3)
-#
-# plt.title("SARIMA Forecast with Holiday Adjustment")
+# plt.plot(train_data.index, train_data, label="Train Data", color="blue")
+# plt.plot(test_data.index, test_data, label="Test Data", color="green")
+# plt.plot(forecast_test_values.index, forecast_test_values, label="Test Forecast", color="orange")
+# plt.plot(forecast_future_values.index, forecast_future_values, label=f"{FORECAST_HOURS}h Forecast", color="red")
+# plt.title(f"{FORECAST_HOURS}-hour Balance Forecast")
 # plt.xlabel("Date")
-# plt.ylabel("Balance (in kopecks)")
+# plt.ylabel("Balance")
 # plt.legend()
-# plt.grid(True)
+# plt.grid()
 # plt.tight_layout()
 # plt.show()
 
