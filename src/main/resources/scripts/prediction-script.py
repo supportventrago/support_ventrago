@@ -91,6 +91,17 @@ model = sm.tsa.statespace.SARIMAX(train_data, exog=train_risk, order=ORDER, seas
                                    enforce_stationarity=False, enforce_invertibility=False)
 results = model.fit()
 
+# === 6.1 Проверка остатков ===
+residuals = results.resid.dropna()
+
+# Shapiro-Wilk test
+stat, p_value = shapiro(residuals)
+print(f"Shapiro-Wilk test: stat={stat:.4f}, p={p_value:.4f}")
+
+# ARCH test
+arch_stat, arch_p, _, _ = het_arch(residuals)
+print(f"ARCH test: p={arch_p:.4f}")
+
 # === 7. Тест ===
 forecast_test = results.get_forecast(steps=len(test_data), exog=test_risk)
 forecast_test_values = forecast_test.predicted_mean
