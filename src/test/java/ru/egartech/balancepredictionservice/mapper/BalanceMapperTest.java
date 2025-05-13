@@ -1,15 +1,17 @@
 package ru.egartech.balancepredictionservice.mapper;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
+import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.PredictionDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -18,20 +20,27 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith({MockitoExtension.class})
-public class PredictionMapperTest {
+public class BalanceMapperTest {
 
     @InjectMocks
-    private PredictionMapperImpl predictionMapper;
+    private BalanceMapperImpl balanceMapper;
+
+    @BeforeEach
+    void setUp() {
+        final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        logger.setLevel(Level.DEBUG);
+    }
 
     @Test
-    void mapDtoToModel_happyPath() {
+    void mapListStringToPredictionDto_happyPath() {
         BalanceMetricDto metricDto = new BalanceMetricDto();
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         metricDto.setTime(now.minusHours(3));
         metricDto.setValue(1000000L);
-        BigDecimal expectedCurrentBalance = BigDecimal.valueOf(500000).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        BigDecimal expectedPredictionBalance = BigDecimal.valueOf(1054166).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        BigDecimal expectedDelta = BigDecimal.valueOf(554166).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        long expectedCurrentBalance = 500000;
+        long expectedPredictionBalance = 1054166;
+        long expectedDelta = 554166;
+        int expectedCountHoursPrediction = 24;
         PredictionStatus expectedStatus = PredictionStatus.UP_BALANCE;
         Integer expectedPrecision = 62;
         List<String> rowData = List.of(
@@ -43,17 +52,19 @@ public class PredictionMapperTest {
                 "outputCurrentBalance=500000",
                 "outputPredictionBalance=1054166",
                 "outputDelta=554166",
+                "outputCountHoursPrediction=24",
                 "outputStatus=UP_BALANCE",
                 "outputPrecision=62"
         );
 
-        PredictionDto predictionDto = predictionMapper.mapListStringToPredictionDto(rowData);
+        BalanceDto balanceDto = balanceMapper.mapListStringToPredictionDto(rowData);
 
-        assertEquals(expectedCurrentBalance, predictionDto.getCurrentBalance());
-        assertEquals(expectedPredictionBalance, predictionDto.getPredictionBalance());
-        assertEquals(expectedDelta, predictionDto.getDelta());
-        assertEquals(expectedStatus, predictionDto.getStatus());
-        assertEquals(expectedPrecision, predictionDto.getPrecision());
+        assertEquals(expectedCurrentBalance, balanceDto.getCurrentBalance());
+        assertEquals(expectedPredictionBalance, balanceDto.getPredictionBalance());
+        assertEquals(expectedDelta, balanceDto.getBalanceReplenishment());
+        assertEquals(expectedCountHoursPrediction, balanceDto.getCountHoursPrediction());
+        assertEquals(expectedStatus, balanceDto.getPredictionStatus());
+        assertEquals(expectedPrecision, balanceDto.getPrecisionPercentage());
     }
 
 }

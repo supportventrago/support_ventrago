@@ -1,11 +1,15 @@
 package ru.egartech.balancepredictionservice.service;
 
-import org.junit.jupiter.api.Disabled;
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import org.apache.commons.io.FileUtils;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.exception.FileException;
@@ -35,11 +39,18 @@ public class FileServiceTest {
     @InjectMocks
     private FileServiceImpl fileService;
 
+    @BeforeEach
+    void setUp() {
+        final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        logger.setLevel(Level.DEBUG);
+    }
+
     @Test
-    @Disabled
     void writeToCsvFile_happyPath() {
         String CSV_FILE_NAME = "balance-metrics";
         String CSV_FILE_PATH = "./src/main/resources/scripts";
+        ReflectionTestUtils.setField(fileService, "csvFileName", CSV_FILE_NAME);
+        ReflectionTestUtils.setField(fileService, "csvFilePath", CSV_FILE_PATH);
 
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         BalanceMetricDto metricDto1 = new BalanceMetricDto();
@@ -61,13 +72,11 @@ public class FileServiceTest {
                 })
                 .reduce((s, s2) -> String.join("\n", s, s2))
                 .orElse("");
-        ReflectionTestUtils.setField(fileService, "csvFileName", CSV_FILE_NAME);
-        ReflectionTestUtils.setField(fileService, "csvFilePath", CSV_FILE_PATH);
 
-        fileService.writeToCsvFile(metricDtos);
+        String fullFilename = fileService.writeToCsvFile(metricDtos);
 
         String actualBodyCsvFile = "";
-        try (BufferedReader br = new BufferedReader(new FileReader(CSV_FILE_PATH + "/" + CSV_FILE_NAME))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(CSV_FILE_PATH + "/" + fullFilename))) {
             String line;
             while ((line = br.readLine()) != null) {
                 actualBodyCsvFile = String.join("\n", actualBodyCsvFile, line);
@@ -76,8 +85,11 @@ public class FileServiceTest {
             throw new RuntimeException(e);
         }
 
+        boolean isDelete = FileUtils.deleteQuietly(FileUtils.getFile(CSV_FILE_PATH + "/" + fullFilename));
+
         verify(fileMapper, times(expectedCountExecuteFileMapper)).mapMetricDtoToStringCsv(any());
         assertTrue(actualBodyCsvFile.contains(expectedBodyCsvFile));
+        assertTrue(isDelete);
     }
 
     @Test
@@ -96,10 +108,4 @@ public class FileServiceTest {
 
         assertTrue(exception.getMessage().contains(expectedMessage));
     }
-
-//    @ParameterizedTest
-//    @ValueSource(strings = {"accept", "reject"})
-//    void test2(String result, CapturedOutput output) {
-//
-//    }
 }
