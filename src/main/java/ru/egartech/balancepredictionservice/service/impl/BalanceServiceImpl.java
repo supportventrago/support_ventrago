@@ -10,8 +10,8 @@ import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
+import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
-import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
 import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
@@ -71,7 +71,7 @@ public class BalanceServiceImpl implements BalanceService {
     public BalanceDto getLastBalance(BalanceProvider balanceProvider) {
         log.debug("Начало получения последнего баланса из БД, счет: {}", balanceProvider);
         BalanceEntity balanceEntity = balanceRepository.findFirstByBalanceProviderOrderByTimestampDesc(balanceProvider)
-                .orElseThrow();
+                .orElseThrow(() -> new BusinessException("Не найден последний прогнозируемый баланс для счета: " + balanceProvider));
         BalanceDto balanceDto = balanceMapper.mapEntityToDto(balanceEntity);
         log.debug("Окончание получения последнего баланса из БД, баланс: {}", balanceDto);
         return balanceDto;
@@ -89,7 +89,7 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     @Transactional(readOnly = true)
     public boolean isBalanceReplenishedOrIsNewBalance(BalanceProvider balanceProvider, List<BalanceMetricDto> balanceMetrics) {
-        log.debug("Начало метода определения пополнялся ли баланс счета в {}", balanceProvider);
+        log.debug("Начало метода определения пополнения баланса счета в {}", balanceProvider);
         Optional<BalanceEntity> optionalBalanceEntity = balanceRepository.findFirstByBalanceProviderOrderByTimestampDesc(balanceProvider);
         if (optionalBalanceEntity.isEmpty()) {
             log.debug("Записей пополнения баланса на счет {} не найдено. Счет можно пополнить.", balanceProvider);
@@ -107,7 +107,9 @@ public class BalanceServiceImpl implements BalanceService {
         boolean result = IntStream.range(0, values.size() - 1)
                 .mapToObj(i -> values.get(i) > values.get(i + 1))
                 .anyMatch(value -> value);
-        log.debug("Окончание метода определения пополнения баланса счета в {}. Статус пополнения баланса: {}", balanceProvider, result);
+        log.debug("Баланс счета {} {} после последнего уведомления от {}",
+                balanceProvider, result ? "ПОПОЛНЯЛСЯ" : "НЕ ПОПОЛНЯЛСЯ", lastBalance.getTimestamp());
+        log.debug("Окончание метода определения пополнения баланса счета в {}", balanceProvider);
         return result;
     }
 
