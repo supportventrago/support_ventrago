@@ -14,6 +14,17 @@ public interface ProductionCalendarRepository extends JpaRepository<ProductionCa
 
     List<ProductionCalendarEntity> findAllByDateIsBetween(LocalDate from, LocalDate to);
 
-    @Query("from ProductionCalendarEntity pc where pc.date between :from and :to and pc.type = :type order by pc.date limit 1")
+    @Query("from ProductionCalendarEntity pc " +
+            "where pc.date between :from and :to and pc.type = :type " +
+            "order by pc.date " +
+            "limit 1")
     Optional<ProductionCalendarEntity> findByDateAfterAndType(LocalDate from, LocalDate to, ProductionCalendarDayType type);
+
+    @Query("from ProductionCalendarEntity pc " +
+            "where pc.date between :from and (select pc.date " +
+                                                    "from ProductionCalendarEntity pc " +
+                                                    "where pc.date > :from and pc.type = 'WORKDAY'" +
+                                                    "order by pc.date " +
+                                                    "limit 1)")
+    List<ProductionCalendarEntity> findAllBetweenNowAndNextWorkday(LocalDate from);
 }

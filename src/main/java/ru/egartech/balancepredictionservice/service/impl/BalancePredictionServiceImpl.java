@@ -2,22 +2,31 @@ package ru.egartech.balancepredictionservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
+import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.NotificationService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class BalancePredictionServiceImpl implements BalancePredictionService {
+
+    @Value("${application.external-service.balance-service.step-for-selection}")
+    private int step;
 
     private final BalanceService balanceService;
     private final ProductionCalendarService productionCalendarService;
@@ -29,19 +38,42 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
         log.debug("Получение баланса из BalanceService");
-        List<BalanceMetricDto> balanceMetrics = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
+        List<BalanceMetricDto> balanceMetricDtoList = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
 
-        log.debug("Анализ производственного календаря на предмет количества часов до следующего рабочего дня");
-        long countHours = productionCalendarService.getCountHoursToWorkDay();
+        log.debug("Обогащение баланса коэффициентами риска из производственного календаря");
+        LocalDateTime firstTimeMetricBalance = balanceMetricDtoList.stream()
+                .min(Comparator.comparing(BalanceMetricDto::getTime))
+                .orElseThrow(() -> new BusinessException("Не найдена минимальная дата в метриках баланса"))
+                .getTime();
+        LocalDateTime lastTimeMetricBalance = balanceMetricDtoList.stream()
+                .max(Comparator.comparing(BalanceMetricDto::getTime))
+                .orElseThrow(() -> new BusinessException("Не найдена максимальная дата в метриках баланса"))
+                .getTime();
+        LocalDate from = firstTimeMetricBalance.toLocalDate();
+        LocalDate to = lastTimeMetricBalance.toLocalDate();
+        List<ProductionCalendarDto> productionCalendarDtoList = productionCalendarService.getCalendarBetweenDate(from, to);
+        balanceMetricDtoList.forEach(balanceMetricDto -> productionCalendarDtoList.stream()
+                .filter(productionCalendarDto ->
+                        productionCalendarDto.getDate().equals(balanceMetricDto.getTime().toLocalDate()))
+                .forEach(productionCalendarDto ->
+                        balanceMetricDto.setRiskCoefficient(productionCalendarDto.getRiskCoefficient())));
+
+        log.debug("Получение временной отметки начала прогнозного периода");
+        LocalDateTime startPredictionInterval = lastTimeMetricBalance.plusSeconds(step);
+
+        log.debug("Анализ производственного календаря для получения периода прогнозирования");
+        List<ProductionCalendarDto> predictionProductionCalendarDtoList =
+                productionCalendarService.getCalendarBetweenStartAndNextWorkday(startPredictionInterval.toLocalDate());
 
         log.debug("Анализ данных и построение прогнозов");
-        BalanceDto balance = predictionService.createPrediction(balanceMetrics, countHours);
+        BalanceDto balance = predictionService
+                .createPrediction(balanceMetricDtoList, predictionProductionCalendarDtoList, startPredictionInterval);
         balance.setBalanceProvider(balanceProvider);
 
         log.debug("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
         switch (balance.getPredictionStatus()) {
             case UP_BALANCE -> {
-                if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetrics)) {
+                if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetricDtoList)) {
                     log.debug("По результатам расчета необходимо пополнить баланс");
                     notificationService.sendNotification(balance);
                     balanceService.saveBalance(balance);

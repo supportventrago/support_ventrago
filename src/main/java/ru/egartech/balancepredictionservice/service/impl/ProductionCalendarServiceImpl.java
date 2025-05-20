@@ -5,14 +5,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.egartech.balancepredictionservice.client.ProductionCalendarClient;
+import ru.egartech.balancepredictionservice.config.properties.RiskCoefficientProperties;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.ProductionCalendarDayType;
 import ru.egartech.balancepredictionservice.entity.ProductionCalendarEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
+import ru.egartech.balancepredictionservice.mapper.ProductionCalendarMapper;
 import ru.egartech.balancepredictionservice.repository.ProductionCalendarRepository;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
 import java.time.LocalDate;
 import java.time.Month;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -26,8 +30,32 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
     private static final int FIRST_DAY_IN_JANUARY = 1;
     private static final int LAST_DAY_IN_DECEMBER = 31;
 
+    private final RiskCoefficientProperties riskCoefficientProperties;
+
     private final ProductionCalendarClient productionCalendarClient;
     private final ProductionCalendarRepository productionCalendarRepository;
+    private final ProductionCalendarMapper productionCalendarMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductionCalendarDto> getCalendarBetweenDate(LocalDate from, LocalDate to) {
+        log.debug("Начало работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl");
+        List<ProductionCalendarEntity> productionCalendarEntities = productionCalendarRepository.findAllByDateIsBetween(from, to);
+        List<ProductionCalendarDto> productionCalendarDtos = productionCalendarMapper.mapListEntityToListDto(productionCalendarEntities);
+        log.debug("Окончание работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl");
+        return productionCalendarDtos;
+    }
+
+    @Override
+    public List<ProductionCalendarDto> getCalendarBetweenStartAndNextWorkday(LocalDate startPredictionInterval) {
+        log.debug("Начало работы метода getCalendarBetweenStartAndNextWorkday() сервиса ProductionCalendarServiceImpl");
+        List<ProductionCalendarEntity> productionCalendarEntityList =
+                productionCalendarRepository.findAllBetweenNowAndNextWorkday(startPredictionInterval);
+        List<ProductionCalendarDto> productionCalendarDtoList = productionCalendarMapper.mapListEntityToListDto(productionCalendarEntityList);
+        log.debug("Найдено {} дней до следующего рабочего дня", productionCalendarEntityList.size());
+        log.debug("Окончание работы метода getCalendarBetweenStartAndNextWorkday() сервиса ProductionCalendarServiceImpl");
+        return productionCalendarDtoList;
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -70,7 +98,7 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
         log.debug("Окончание работы метода fillCalendarFromCurrentYear() сервиса ProductionCalendarServiceImpl");
     }
 
-    private void fillCalendarFromYear(int year) {
+    public void fillCalendarFromYear(int year) {
         log.debug("Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl");
         log.debug("Производственный календарь заполняется на {} год", year);
         LocalDate firstDayOfNextYear = LocalDate.of(year, Month.JANUARY, FIRST_DAY_IN_JANUARY);
@@ -90,7 +118,45 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
                     productionCalendarEntity.setType(type);
                     return productionCalendarEntity;
                 }).toList();
+        setRiskCoefficient(productionCalendarEntities);
         productionCalendarRepository.saveAll(productionCalendarEntities);
         log.debug("Окончание работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl");
+    }
+
+    public void setRiskCoefficient(List<ProductionCalendarEntity> productionCalendarEntities) {
+        log.debug("Установка основных коэффициентов риска");
+        productionCalendarEntities.forEach(productionCalendarEntity -> {
+            if (ProductionCalendarDayType.NON_WORKDAY.equals(productionCalendarEntity.getType())) { // выходной день
+                productionCalendarEntity.setRiskCoefficient(riskCoefficientProperties.getNonWorkdayRisk());
+            } else {
+                productionCalendarEntity.setRiskCoefficient(riskCoefficientProperties.getWorkdayRisk());
+            }
+        });
+        log.debug("Установка коэффициентов риска для дней, окружающих выходные, а так же установка ручных значений коэффициентов");
+        IntStream.range(0, productionCalendarEntities.size() - 1)
+                .forEach(i -> {
+                    if (ProductionCalendarDayType.NON_WORKDAY.equals(productionCalendarEntities.get(i).getType())) {
+                        if (i > 0 && ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i - 1).getType())) {
+                            productionCalendarEntities.get(i - 1).setRiskCoefficient(riskCoefficientProperties.getNearNonWorkdayRisk());
+                        }
+                        if (i > 1 && ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i - 1).getType()) &&
+                                ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i - 2).getType())) {
+                            productionCalendarEntities.get(i - 2).setRiskCoefficient(riskCoefficientProperties.getTwoDaysBeforeAndLaterNonWorkdayRisk());
+                        }
+                        if (i < productionCalendarEntities.size() - 1 &&
+                                ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i + 1).getType())) {
+                            productionCalendarEntities.get(i + 1).setRiskCoefficient(riskCoefficientProperties.getNearNonWorkdayRisk());
+                        }
+                        if (i < productionCalendarEntities.size() - 2 &&
+                                ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i + 1).getType()) &&
+                                ProductionCalendarDayType.WORKDAY.equals(productionCalendarEntities.get(i + 2).getType())) {
+                            productionCalendarEntities.get(i + 2).setRiskCoefficient(riskCoefficientProperties.getTwoDaysBeforeAndLaterNonWorkdayRisk());
+                        }
+                    }
+                    String stringMonthDay = productionCalendarEntities.get(i).getDate().format(DateTimeFormatter.ofPattern("MM-dd"));
+                    if (riskCoefficientProperties.getManualRiskMap().containsKey(stringMonthDay)) {
+                        productionCalendarEntities.get(i).setRiskCoefficient(riskCoefficientProperties.getManualRiskMap().get(stringMonthDay));
+                    }
+                });
     }
 }

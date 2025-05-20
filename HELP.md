@@ -26,14 +26,20 @@
 
 * PRODUCTION_CALENDAR_BASE_URL корневой путь к внешнему сервису производственного календаря, default: https://isdayoff.ru
 * PRODUCTION_CALENDAR_GET_DATA_PATH путь для получения производственного календаря за указанный интервал времени, default: /api/getdata
+* PRODUCTION_CALENDAR_RISK_COEFFICIENT_MANUAL_RISK_MAP строка с мапой ключ-значение, где ключ - месяц и день в формате MM-dd; значение - коэффициент риска в указанный день года, разделитель пары ключ-значение ",", разделитель элементов мапы ";" default: 02-22,2.0;02-23,2.5;12-31,2.2;01-01,2.8;01-07,1.8
+* PRODUCTION_CALENDAR_RISK_COEFFICIENT_WORKDAY_RISK коэффициент риска обычного рабочего дня, default: 1.0
+* PRODUCTION_CALENDAR_RISK_COEFFICIENT_NON_WORKDAY_RISK коэффициент риска нерабочего (выходного) дня, default: 1.3
+* PRODUCTION_CALENDAR_RISK_COEFFICIENT_NEAR_NON_WORKDAY_RISK коэффициент риска рабочего дня сразу перед или после нерабочего дня, default: 1.15
+* PRODUCTION_CALENDAR_RISK_COEFFICIENT_TWO_DAYS_BEFORE_AND_LATER_NON_WORKDAY_RISK коэффициент риска рабочего дня за 1 день перед или 1 день после нерабочего дня, default: 1.05
 
 
-* SCHEDULER_ALFA_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в Альфа Банке, default: 0 0/15 * * * *   каждые 15 минут
+
+* SCHEDULER_ALFA_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в Альфа Банке, для отключения установить "-", default: 0 0/15 * * * *   каждые 15 минут
 * SCHEDULER_ALFA_LOCK_AT_LEAST_FOR минимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_ALFA_LOCK_AT_MOST_FOR максимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT5M   5 минут
-* SCHEDULER_NANDUQ_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в NANDUQ Банке, default: 0 0/15 * * * *   каждые 15 минут
+* SCHEDULER_NANDUQ_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в NANDUQ Банке, для отключения установить "-", default: 0 0/15 * * * *   каждые 15 минут
 * SCHEDULER_NANDUQ_LOCK_AT_LEAST_FOR минимальное время блокировки джобы расчета прогнозирования баланса счета в NANDUQ Банке в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_NANDUQ_LOCK_AT_MOST_FOR максимальное время блокировки джобы расчета прогнозирования баланса счета в NANDUQ Банке в формате ISO8601 Duration, default: PT5M   5 минут
-* SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB крон джобы получения производственного календаря на следующий год, default: 0 0 0 15 12 *   00:00:00 15 декабря каждый год
+* SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB крон джобы получения производственного календаря на следующий год, для отключения установить "-", default: 0 0 0 15 12 *   00:00:00 15 декабря каждый год
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT5M   5 минут

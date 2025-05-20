@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.service.FileService;
@@ -15,6 +16,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -33,16 +35,19 @@ public class PredictionServiceImpl implements PredictionService {
     private final BalanceMapper balanceMapper;
 
     @Override
-    public BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos, long countHoursPrediction) {
+    public BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos,
+                                       List<ProductionCalendarDto> productionCalendarDtoList,
+                                       LocalDateTime startPredictionInterval) {
         log.debug("Начало работы метода createPrediction() сервиса PredictionServiceImpl");
-        String commandInputDataFilename = fileService.writeToCsvFile(balanceDtos);
-        String commandCountHoursPrediction = String.valueOf(countHoursPrediction);
+        String commandInputBalanceDataFilename = fileService.writeToCsvFileBalanceList(balanceDtos);
+        String commandInputCalendarDataFilename =
+                fileService.writeToCsvFilePredictionCalendarList(productionCalendarDtoList, startPredictionInterval);
         log.debug("Вызов python скрипта следующей командой: {} {} {} {}",
-                command, scriptName, commandInputDataFilename, commandCountHoursPrediction);
+                command, scriptName, commandInputBalanceDataFilename, commandInputCalendarDataFilename);
         BalanceDto balance;
         try {
             ProcessBuilder processBuilder =
-                    new ProcessBuilder(command, scriptName, commandInputDataFilename, commandCountHoursPrediction);
+                    new ProcessBuilder(command, scriptName, commandInputBalanceDataFilename, commandInputCalendarDataFilename);
             processBuilder.directory(new File(scriptFolder));
             Process process = processBuilder.start();
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));

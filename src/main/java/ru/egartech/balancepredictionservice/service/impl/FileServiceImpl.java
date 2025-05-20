@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.FileException;
 import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.service.FileService;
@@ -12,6 +13,7 @@ import ru.egartech.balancepredictionservice.service.FileService;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,29 +22,44 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
-    private static final String TITLE = "Time,Value";
     private static final String SLASH = "/";
     private static final String HYPHEN = "-";
     private static final String EXTENSION = ".csv";
 
+    private static final String BALANCE_TITLE = "Time,Value,RiskCoefficient";
+    private static final String BALANCE_FILE_NAME = "balance-metrics";
+    private static final String CALENDAR_TITLE = "Time,RiskCoefficient";
+    private static final String CALENDAR_FILE_NAME = "forecast-metrics";
+
     @Value("${application.python.source-file-path}")
     private String csvFilePath;
-    @Value("${application.python.csv-file-name-without-extension}")
-    private String csvFileName;
+
+    @Value("${application.external-service.balance-service.step-for-selection}")
+    private int step;
 
     private final FileMapper fileMapper;
 
     @Override
-    public String writeToCsvFile(List<BalanceMetricDto> balanceList) {
-        String csvFullFileName = String.join("", csvFileName + HYPHEN + UUID.randomUUID() + EXTENSION);
+    public String writeToCsvFileBalanceList(List<BalanceMetricDto> balanceList) {
+        log.debug("Начат процесс сохранения списка метрик баланса");
+        return printToCsv(BALANCE_FILE_NAME, BALANCE_TITLE, fileMapper.mapBalanceDtoListToStringCsvList(balanceList));
+    }
+
+    @Override
+    public String writeToCsvFilePredictionCalendarList(List<ProductionCalendarDto> calendarList,
+                                                       LocalDateTime startPredictionInterval) {
+        log.debug("Начат процесс сохранения списка календарей");
+        return printToCsv(CALENDAR_FILE_NAME, CALENDAR_TITLE, fileMapper.mapCalendarDtoListToStringCsvList(calendarList, startPredictionInterval, step));
+    }
+
+    public String printToCsv(String filename, String title, List<String> stringList) {
+        String csvFullFileName = String.join("", filename + HYPHEN + UUID.randomUUID() + EXTENSION);
         String fullPath = csvFilePath + SLASH + csvFullFileName;
         log.debug("Начат процесс сохранения данных в csv файл по пути {}", fullPath);
         File csvOutputFile = new File(fullPath);
         try (PrintWriter pw = new PrintWriter(csvOutputFile)) {
-            pw.println(TITLE);
-            balanceList.stream()
-                    .map(fileMapper::mapMetricDtoToStringCsv)
-                    .forEach(pw::println);
+            pw.println(title);
+            stringList.forEach(pw::println);
         } catch (FileNotFoundException e) {
             throw new FileException("Не найден csv файл по пути " + fullPath);
         }

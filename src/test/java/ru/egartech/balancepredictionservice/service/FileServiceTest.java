@@ -7,9 +7,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.exception.FileException;
@@ -25,17 +28,26 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@ExtendWith({MockitoExtension.class})
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 public class FileServiceTest {
 
-    @Spy
+    private static final String CSV_FILE_NAME = "balance-metrics";
+    private static final String TITLE = "Time,Value";
+
+    @Mock
     private FileMapper fileMapper;
+    @Spy
     @InjectMocks
     private FileServiceImpl fileService;
 
@@ -46,10 +58,38 @@ public class FileServiceTest {
     }
 
     @Test
-    void writeToCsvFile_happyPath() {
-        String CSV_FILE_NAME = "balance-metrics";
+    void writeToCsvFileBalanceList_happyPath(CapturedOutput output) {
+        when(fileMapper.mapBalanceDtoListToStringCsvList(any())).thenReturn(List.of());
+        doReturn("").when(fileService).printToCsv(any(), any(), anyList());
+
+        fileService.writeToCsvFileBalanceList(anyList());
+
+        verify(fileMapper, times(1)).mapBalanceDtoListToStringCsvList(anyList());
+        verify(fileService, times(1)).printToCsv(any(), any(), anyList());
+        List<String> logs = List.of(
+                "Начат процесс сохранения списка метрик баланса"
+        );
+        assertThat(output).contains(logs);
+    }
+
+    @Test
+    void writeToCsvFilePredictionCalendarList_happyPath(CapturedOutput output) {
+        when(fileMapper.mapCalendarDtoListToStringCsvList(any(), any(), anyInt())).thenReturn(List.of());
+        doReturn("").when(fileService).printToCsv(any(), any(), anyList());
+
+        fileService.writeToCsvFilePredictionCalendarList(anyList(), any());
+
+        verify(fileMapper, times(1)).mapCalendarDtoListToStringCsvList(anyList(), any(), anyInt());
+        verify(fileService, times(1)).printToCsv(any(), any(), anyList());
+        List<String> logs = List.of(
+                "Начат процесс сохранения списка календарей"
+        );
+        assertThat(output).contains(logs);
+    }
+
+    @Test
+    void printToCsv_happyPath(CapturedOutput output) {
         String CSV_FILE_PATH = "./src/main/resources/scripts";
-        ReflectionTestUtils.setField(fileService, "csvFileName", CSV_FILE_NAME);
         ReflectionTestUtils.setField(fileService, "csvFilePath", CSV_FILE_PATH);
 
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
@@ -63,20 +103,22 @@ public class FileServiceTest {
         metricDto3.setTime(now.minusHours(1));
         metricDto3.setValue(500000L);
         List<BalanceMetricDto> metricDtos = List.of(metricDto1, metricDto2, metricDto3);
-        int expectedCountExecuteFileMapper = metricDtos.size();
-        String expectedBodyCsvFile = "Time,Value\n" + metricDtos.stream()
+        List<String> stringBodyList = metricDtos.stream()
                 .map(metricDto -> {
                     String time = metricDto.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
                     String value = metricDto.getValue().toString();
                     return String.join(",", time, value);
                 })
+                .toList();
+        String expectedBodyCsvFile = TITLE + "\n" + stringBodyList.stream()
                 .reduce((s, s2) -> String.join("\n", s, s2))
                 .orElse("");
 
-        String fullFilename = fileService.writeToCsvFile(metricDtos);
+        String fullFilename = fileService.printToCsv(CSV_FILE_NAME, TITLE, stringBodyList);
 
+        String fullPath = CSV_FILE_PATH + "/" + fullFilename;
         String actualBodyCsvFile = "";
-        try (BufferedReader br = new BufferedReader(new FileReader(CSV_FILE_PATH + "/" + fullFilename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(fullPath))) {
             String line;
             while ((line = br.readLine()) != null) {
                 actualBodyCsvFile = String.join("\n", actualBodyCsvFile, line);
@@ -85,27 +127,36 @@ public class FileServiceTest {
             throw new RuntimeException(e);
         }
 
-        boolean isDelete = FileUtils.deleteQuietly(FileUtils.getFile(CSV_FILE_PATH + "/" + fullFilename));
+        boolean isDelete = FileUtils.deleteQuietly(FileUtils.getFile(fullPath));
 
-        verify(fileMapper, times(expectedCountExecuteFileMapper)).mapMetricDtoToStringCsv(any());
         assertTrue(actualBodyCsvFile.contains(expectedBodyCsvFile));
         assertTrue(isDelete);
+
+        List<String> logs = List.of(
+                "Начат процесс сохранения данных в csv файл по пути " + fullPath,
+                "Данные в файл " + fullPath + " файл успешно сохранены"
+        );
+        assertThat(output).contains(logs);
     }
 
     @Test
-    void writeToCsvFile_fileNotFound() {
-        String CSV_FILE_NAME = "balance-metrics.csv";
+    void printToCsv_fileNotFound(CapturedOutput output) {
+        String CSV_FILE_NAME = "balance-metrics";
         String NOT_CORRECT_CSV_FILE_PATH = "./src/main/resources/scripts1";
-        String expectedMessage = "Не найден csv файл по пути " + NOT_CORRECT_CSV_FILE_PATH + "/" + CSV_FILE_NAME;
+        String fullPath = NOT_CORRECT_CSV_FILE_PATH + "/" + CSV_FILE_NAME;
+        String expectedMessage = "Не найден csv файл по пути " + fullPath;
 
-        List<BalanceMetricDto> metricDtos = List.of();
-        ReflectionTestUtils.setField(fileService, "csvFileName", CSV_FILE_NAME);
+        List<String> metricDtos = List.of();
         ReflectionTestUtils.setField(fileService, "csvFilePath", NOT_CORRECT_CSV_FILE_PATH);
 
         Exception exception = assertThrows(
                 FileException.class,
-                () -> fileService.writeToCsvFile(metricDtos));
+                () -> fileService.printToCsv(CSV_FILE_NAME, TITLE, metricDtos));
 
         assertTrue(exception.getMessage().contains(expectedMessage));
+        List<String> logs = List.of(
+                "Начат процесс сохранения данных в csv файл по пути " + fullPath
+        );
+        assertThat(output).contains(logs);
     }
 }
