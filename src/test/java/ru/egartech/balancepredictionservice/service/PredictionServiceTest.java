@@ -16,9 +16,12 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
+import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.service.impl.PredictionServiceImpl;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,8 +29,10 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Answers.RETURNS_MOCKS;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.times;
@@ -45,6 +50,7 @@ public class PredictionServiceTest {
     private PredictionServiceImpl predictionService;
 
     private List<BalanceMetricDto> metricDtos;
+    private List<ProductionCalendarDto> productionCalendarDtos;
     private final String command = "python";
     private final String scriptName = "prediction-script.py";
     private final String scriptFolder = "src/main/resources/scripts";
@@ -69,6 +75,12 @@ public class PredictionServiceTest {
         metricDto3.setTime(now.minusHours(1));
         metricDto3.setValue(500000L);
         metricDtos = List.of(metricDto1, metricDto2, metricDto3);
+    }
+    
+    @Test
+    void createPrediction_happyPath(CapturedOutput output) {
+        String balanceDataFilename = "balance-metrics.csv";
+        String calendarDataFilename = "calendar.csv";
 
         MockedConstruction<ProcessBuilder> mocked = mockConstruction(
                 ProcessBuilder.class,
@@ -78,28 +90,56 @@ public class PredictionServiceTest {
                     when(builderMock.start()).thenReturn(processMock);
                     when(processMock.getInputStream()).thenReturn(InputStream.nullInputStream());
                 });
-    }
-    
-    @Test
-    void createPrediction_happyPath(CapturedOutput output) {
-        int countHours = 24;
-        String dataFilename = "balance-metrics.csv";
 
-        when(fileService.writeToCsvFile(any())).thenReturn(dataFilename);
+        when(fileService.writeToCsvFileBalanceList(any())).thenReturn(balanceDataFilename);
+        when(fileService.writeToCsvFilePredictionCalendarList(any(), any())).thenReturn(calendarDataFilename);
         when(balanceMapper.mapListStringToPredictionDto(any())).thenReturn(new BalanceDto());
 
-        predictionService.createPrediction(metricDtos, countHours);
+        predictionService.createPrediction(metricDtos, productionCalendarDtos, any());
 
-        verify(fileService, times(1)).writeToCsvFile(any());
+        verify(fileService, times(1)).writeToCsvFileBalanceList(any());
+        verify(fileService, times(1)).writeToCsvFilePredictionCalendarList(any(), any());
         verify(balanceMapper, times(1)).mapListStringToPredictionDto(any());
         List<String> logs = List.of(
                 "Начало работы метода createPrediction() сервиса PredictionServiceImpl",
-                String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, dataFilename, String.valueOf(countHours)),
+                String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, balanceDataFilename, calendarDataFilename),
                 "Логи python скрипта:\n",
                 "Обработанные данные от python скрипта:",
                 "Окончание работы метода createPrediction() сервиса PredictionServiceImpl"
         );
         assertThat(output).contains(logs);
+        mocked.close();
     }
 
+    @Test
+    void createPrediction_whenIOException(CapturedOutput output) {
+        String balanceDataFilename = "balance-metrics.csv";
+        String calendarDataFilename = "forecast-metrics.csv";
+
+        MockedConstruction<ProcessBuilder> mocked = mockConstruction(
+                ProcessBuilder.class,
+                context -> new MockSettingsImpl<>().defaultAnswer( RETURNS_MOCKS ),
+                (builderMock, context) -> {
+                    Process processMock = mock(Process.class);
+                    doThrow(IOException.class).when(builderMock).start();
+                });
+
+        when(fileService.writeToCsvFileBalanceList(any())).thenReturn(balanceDataFilename);
+        when(fileService.writeToCsvFilePredictionCalendarList(any(), any())).thenReturn(calendarDataFilename);
+
+        ExternalCommandException exception = assertThrows(
+                ExternalCommandException.class,
+                () -> predictionService.createPrediction(metricDtos, productionCalendarDtos, any())
+        );
+
+        verify(fileService, times(1)).writeToCsvFileBalanceList(any());
+        verify(fileService, times(1)).writeToCsvFilePredictionCalendarList(any(), any());
+        List<String> logs = List.of(
+                "Начало работы метода createPrediction() сервиса PredictionServiceImpl",
+                String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, balanceDataFilename, calendarDataFilename)
+        );
+        assertThat(output).contains(logs);
+        assertThat(exception.getMessage()).contains("python скрипт, сообщение - ");
+        mocked.close();
+    }
 }

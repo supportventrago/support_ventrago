@@ -8,11 +8,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.egartech.balancepredictionservice.dto.enumeration.ProductionCalendarDayType;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -21,6 +23,7 @@ import java.util.UUID;
 @Setter
 @Table(name = "production_calendar")
 @NoArgsConstructor
+@AllArgsConstructor
 public class ProductionCalendarEntity {
 
     @Id
@@ -34,5 +37,8 @@ public class ProductionCalendarEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "type")
     private ProductionCalendarDayType type;
+
+    @Column(name = "risk_coefficient")
+    private BigDecimal riskCoefficient;
 
 }

@@ -9,12 +9,16 @@ import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith({MockitoExtension.class})
@@ -30,16 +34,40 @@ public class FileMapperTest {
     }
 
     @Test
-    void mapDtoToModel_happyPath() {
+    void mapBalanceDtoToStringCsv_happyPath() {
         BalanceMetricDto metricDto = new BalanceMetricDto();
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         metricDto.setTime(now.minusHours(3));
         metricDto.setValue(1000000L);
-        String expectedString = metricDto.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + "," + metricDto.getValue();
+        metricDto.setRiskCoefficient(BigDecimal.valueOf(1.3));
+        String expectedString = String.join(",",
+                metricDto.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                metricDto.getValue().toString(),
+                metricDto.getRiskCoefficient().toString());
 
-        String actualString = fileMapper.mapMetricDtoToStringCsv(metricDto);
+        String actualString = fileMapper.mapBalanceDtoToStringCsv(metricDto);
 
         assertTrue(expectedString.contains(actualString));
+    }
+
+    @Test
+    void mapCalendarDtoListToStringCsvList_happyPath() {
+        ProductionCalendarDto productionCalendarDto1 = new ProductionCalendarDto();
+        productionCalendarDto1.setDate(LocalDate.now());
+        productionCalendarDto1.setRiskCoefficient(BigDecimal.valueOf(1.15));
+        ProductionCalendarDto productionCalendarDto2 = new ProductionCalendarDto();
+        productionCalendarDto2.setDate(LocalDate.now().plusDays(1));
+        productionCalendarDto2.setRiskCoefficient(BigDecimal.valueOf(1.3));
+        List<ProductionCalendarDto> productionCalendarDtoList = List.of(productionCalendarDto1, productionCalendarDto2);
+        LocalDateTime start = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
+        int step = 3600;
+//        String expectedString = String.join(",",
+//                metricDto.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+//                metricDto.getValue().toString(),
+//                metricDto.getRiskCoefficient().toString());
+        List<String> actualListString = fileMapper.mapCalendarDtoListToStringCsvList(productionCalendarDtoList, start, step);
+
+        assertEquals(24, actualListString.size());
     }
 
 }

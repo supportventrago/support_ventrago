@@ -7,18 +7,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import ru.egartech.balancepredictionservice.client.ProductionCalendarClient;
+import ru.egartech.balancepredictionservice.config.properties.RiskCoefficientProperties;
+import ru.egartech.balancepredictionservice.dto.enumeration.ProductionCalendarDayType;
 import ru.egartech.balancepredictionservice.entity.ProductionCalendarEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
+import ru.egartech.balancepredictionservice.mapper.ProductionCalendarMapper;
 import ru.egartech.balancepredictionservice.repository.ProductionCalendarRepository;
 import ru.egartech.balancepredictionservice.service.impl.ProductionCalendarServiceImpl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,15 +42,20 @@ import static org.mockito.Mockito.when;
 public class ProductionCalendarServiceTest {
 
     @Mock
+    private ProductionCalendarMapper productionCalendarMapper;
+    @Mock
+    private RiskCoefficientProperties riskCoefficientProperties;
+    @Mock
     private ProductionCalendarClient productionCalendarClient;
     @Mock
     private ProductionCalendarRepository productionCalendarRepository;
 
+    @Spy
     @InjectMocks
     private ProductionCalendarServiceImpl productionCalendarService;
 
     private List<Integer> responseProductionCalendarClient =
-            List.of(1,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0);
+            List.of(1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0);
 
     @BeforeEach
     void setUp() {
@@ -51,62 +64,69 @@ public class ProductionCalendarServiceTest {
     }
 
     @Test
+    void getCalendarBetweenDate_happyPath(CapturedOutput output) {
+        when(productionCalendarRepository.findAllByDateIsBetween(any(), any())).thenReturn(List.of());
+        when(productionCalendarMapper.mapListEntityToListDto(any())).thenReturn(List.of());
+
+        productionCalendarService.getCalendarBetweenDate(any(), any());
+
+        verify(productionCalendarRepository, times(1)).findAllByDateIsBetween(any(), any());
+        verify(productionCalendarMapper, times(1)).mapListEntityToListDto(any());
+
+        List<String> logs = List.of(
+                "Начало работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl",
+                "Окончание работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl"
+        );
+        assertThat(output).contains(logs);
+    }
+
+    @Test
+    void getCalendarBetweenStartAndNextWorkday_happyPath(CapturedOutput output) {
+        List<ProductionCalendarEntity> productionCalendarEntities = List.of(new ProductionCalendarEntity());
+
+        when(productionCalendarRepository.findAllBetweenNowAndNextWorkday(any())).thenReturn(productionCalendarEntities);
+        when(productionCalendarMapper.mapListEntityToListDto(any())).thenReturn(List.of());
+
+        productionCalendarService.getCalendarBetweenStartAndNextWorkday(any());
+
+        verify(productionCalendarRepository, times(1)).findAllBetweenNowAndNextWorkday(any());
+        verify(productionCalendarMapper, times(1)).mapListEntityToListDto(any());
+
+        List<String> logs = List.of(
+                "Начало работы метода getCalendarBetweenStartAndNextWorkday() сервиса ProductionCalendarServiceImpl",
+                "Найдено " + productionCalendarEntities.size() + " дней до следующего рабочего дня",
+                "Окончание работы метода getCalendarBetweenStartAndNextWorkday() сервиса ProductionCalendarServiceImpl"
+        );
+        assertThat(output).contains(logs);
+    }
+
+    @Test
     void fillCalendarFromNextYear_happyPath(CapturedOutput output) {
-        when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
+        doNothing().when(productionCalendarService).fillCalendarFromYear(anyInt());
 
         productionCalendarService.fillCalendarFromNextYear();
 
-        verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
-        verify(productionCalendarRepository, times(1)).saveAll(any());
+        verify(productionCalendarService, times(1)).fillCalendarFromYear(anyInt());
 
         List<String> logs = List.of(
                 "Начало работы метода fillCalendarFromNextYear() сервиса ProductionCalendarServiceImpl",
-                "Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
-                String.format("Производственный календарь заполняется на %s год", LocalDate.now().plusYears(1).getYear()),
-                "Окончание работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
                 "Окончание работы метода fillCalendarFromNextYear() сервиса ProductionCalendarServiceImpl"
         );
         assertThat(output).contains(logs);
     }
 
     @Test
-    void fillCalendarFromNextYear_whenResponseFromProductionCalendarClientNotMapping(CapturedOutput output) {
-        responseProductionCalendarClient = List.of(1,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,2);
-        when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
-
-
-        BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> productionCalendarService.fillCalendarFromNextYear()
-        );
-
-        verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
-
-        List<String> logs = List.of(
-                "Начало работы метода fillCalendarFromNextYear() сервиса ProductionCalendarServiceImpl",
-                "Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
-                String.format("Производственный календарь заполняется на %s год", LocalDate.now().plusYears(1).getYear())
-        );
-        assertThat(output).contains(logs);
-        assertEquals("Значение типа рабочего дня 2 не замаплено", exception.getMessage());
-    }
-
-    @Test
     void fillCalendarFromCurrentYear_happyPath(CapturedOutput output) {
         when(productionCalendarRepository.findAllByDateIsBetween(any(), any())).thenReturn(List.of());
-        when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
+        doNothing().when(productionCalendarService).fillCalendarFromYear(anyInt());
 
         productionCalendarService.fillCalendarFromCurrentYear();
 
         verify(productionCalendarRepository, times(1)).findAllByDateIsBetween(any(), any());
-        verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
-        verify(productionCalendarRepository, times(1)).saveAll(any());
+        verify(productionCalendarService, times(1)).fillCalendarFromYear(anyInt());
 
         List<String> logs = List.of(
                 "Начало работы метода fillCalendarFromCurrentYear() сервиса ProductionCalendarServiceImpl",
-                "Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
-                String.format("Производственный календарь заполняется на %s год", LocalDate.now().getYear()),
-                "Окончание работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
                 "Окончание работы метода fillCalendarFromCurrentYear() сервиса ProductionCalendarServiceImpl"
         );
         assertThat(output).contains(logs);
@@ -163,5 +183,110 @@ public class ProductionCalendarServiceTest {
         );
         assertThat(output).contains(logs);
         assertEquals("Не найден следующий рабочий день по производственному календарю", exception.getMessage());
+    }
+
+    @Test
+    void fillCalendarFromYear_happyPath(CapturedOutput output) {
+        int year = LocalDate.now().getYear();
+
+        when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
+        doNothing().when(productionCalendarService).setRiskCoefficient(any());
+
+        productionCalendarService.fillCalendarFromYear(year);
+
+        verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
+        verify(productionCalendarService, times(1)).setRiskCoefficient(any());
+        verify(productionCalendarRepository, times(1)).saveAll(any());
+
+        List<String> logs = List.of(
+                "Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
+                String.format("Производственный календарь заполняется на %s год", year),
+                "Окончание работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl"
+        );
+        assertThat(output).contains(logs);
+    }
+
+    @Test
+    void fillCalendarFromYear_whenResponseFromProductionCalendarClientNotMapping(CapturedOutput output) {
+        int year = LocalDate.now().getYear();
+        responseProductionCalendarClient = List.of(1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 2);
+        when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
+
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> productionCalendarService.fillCalendarFromYear(year)
+        );
+
+        verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
+
+        List<String> logs = List.of(
+                "Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl",
+                String.format("Производственный календарь заполняется на %s год", year)
+        );
+        assertThat(output).contains(logs);
+        assertEquals("Значение типа рабочего дня 2 не замаплено", exception.getMessage());
+    }
+
+    @Test
+    void setRiskCoefficient_happyPath(CapturedOutput output) {
+        List<ProductionCalendarEntity> productionCalendarEntities =
+                List.of(new ProductionCalendarEntity(null, LocalDate.parse("2025-04-30"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-01"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-02"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-03"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-04"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-05"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-06"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-07"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-08"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-09"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-10"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-11"), ProductionCalendarDayType.NON_WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-12"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-13"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-14"), ProductionCalendarDayType.WORKDAY, null),
+                        new ProductionCalendarEntity(null, LocalDate.parse("2025-05-15"), ProductionCalendarDayType.WORKDAY, null));
+
+        List<BigDecimal> expectedRiskCoef = List.of(
+                BigDecimal.valueOf(1.15),
+                BigDecimal.valueOf(2.0),
+                BigDecimal.valueOf(2.5),
+                BigDecimal.valueOf(1.3),
+                BigDecimal.valueOf(1.3),
+                BigDecimal.valueOf(1.15),
+                BigDecimal.valueOf(1.05),
+                BigDecimal.valueOf(1.15),
+                BigDecimal.valueOf(1.3),
+                BigDecimal.valueOf(1.5),
+                BigDecimal.valueOf(1.3),
+                BigDecimal.valueOf(1.3),
+                BigDecimal.valueOf(1.15),
+                BigDecimal.valueOf(1.05),
+                BigDecimal.valueOf(1.0),
+                BigDecimal.valueOf(1.0));
+
+        lenient().when(riskCoefficientProperties.getManualRiskMap()).thenReturn(Map.of(
+                "05-01", BigDecimal.valueOf(2.0),
+                "05-02", BigDecimal.valueOf(2.5),
+                "05-09", BigDecimal.valueOf(1.5)));
+        lenient().when(riskCoefficientProperties.getWorkdayRisk()).thenReturn(BigDecimal.valueOf(1.0));
+        lenient().when(riskCoefficientProperties.getNonWorkdayRisk()).thenReturn(BigDecimal.valueOf(1.3));
+        lenient().when(riskCoefficientProperties.getNearNonWorkdayRisk()).thenReturn(BigDecimal.valueOf(1.15));
+        lenient().when(riskCoefficientProperties.getTwoDaysBeforeAndLaterNonWorkdayRisk()).thenReturn(BigDecimal.valueOf(1.05));
+
+        productionCalendarService.setRiskCoefficient(productionCalendarEntities);
+
+        verify(riskCoefficientProperties, times(18)).getManualRiskMap();
+        verify(riskCoefficientProperties, times(8)).getWorkdayRisk();
+        verify(riskCoefficientProperties, times(8)).getNonWorkdayRisk();
+        verify(riskCoefficientProperties, times(4)).getNearNonWorkdayRisk();
+        verify(riskCoefficientProperties, times(3)).getTwoDaysBeforeAndLaterNonWorkdayRisk();
+        assertEquals(expectedRiskCoef, productionCalendarEntities.stream().map(ProductionCalendarEntity::getRiskCoefficient).toList());
+        List<String> logs = List.of(
+                "Установка основных коэффициентов риска",
+                "Установка коэффициентов риска для дней, окружающих выходные, а так же установка ручных значений коэффициентов"
+        );
+        assertThat(output).contains(logs);
     }
 }
