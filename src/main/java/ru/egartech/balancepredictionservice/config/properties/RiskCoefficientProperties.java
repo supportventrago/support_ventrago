@@ -28,4 +28,14 @@ public class RiskCoefficientProperties {
                         o -> BigDecimal.valueOf(Double.parseDouble(o.split(",")[1].trim())))
                 );
     }
+
+    public String getRiskCoefficientToString() {
+        return String.join("",
+                "PRODUCTION_CALENDAR_RISK_COEFFICIENT_MANUAL_RISK_MAP = " + manualRiskMap, "\n",
+                "PRODUCTION_CALENDAR_RISK_COEFFICIENT_WORKDAY_RISK = ", workdayRisk.toString(), "\n",
+                "PRODUCTION_CALENDAR_RISK_COEFFICIENT_NON_WORKDAY_RISK = ", nonWorkdayRisk.toString(), "\n",
+                "PRODUCTION_CALENDAR_RISK_COEFFICIENT_NEAR_NON_WORKDAY_RISK = ", nearNonWorkdayRisk.toString(), "\n",
+                "PRODUCTION_CALENDAR_RISK_COEFFICIENT_TWO_DAYS_BEFORE_AND_LATER_NON_WORKDAY_RISK = ",
+                twoDaysBeforeAndLaterNonWorkdayRisk.toString());
+    }
 }
