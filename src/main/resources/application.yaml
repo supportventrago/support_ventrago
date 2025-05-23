@@ -17,7 +17,6 @@ spring:
     properties:
       hibernate.order_inserts: true
       hibernate.jdbc.batch_size: 100
-      hibernate.show_sql: true
 server:
   port: ${APPLICATION_PORT:8080}
 

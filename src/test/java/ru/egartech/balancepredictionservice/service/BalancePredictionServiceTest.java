@@ -20,6 +20,7 @@ import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.service.impl.BalancePredictionServiceImpl;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -62,7 +63,11 @@ public class BalancePredictionServiceTest {
         maxBalanceMetricDto.setTime(LocalDateTime.now().minusDays(1));
         List<BalanceMetricDto> balanceMetricDtoList = List.of(minBalanceMetricDto, maxBalanceMetricDto);
         List<ProductionCalendarDto> productionCalendarDtoList = List.of();
-        List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
+        ProductionCalendarDto productionCalendarDto1 = new ProductionCalendarDto();
+        productionCalendarDto1.setDate(LocalDate.now());
+        ProductionCalendarDto productionCalendarDto2 = new ProductionCalendarDto();
+        productionCalendarDto2.setDate(LocalDate.now().plusDays(1));
+        List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of(productionCalendarDto1, productionCalendarDto2);
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.UP_BALANCE);
 
@@ -111,7 +116,12 @@ public class BalancePredictionServiceTest {
         productionCalendarDto2.setDate(now.toLocalDate().minusDays(1));
         productionCalendarDto2.setRiskCoefficient(BigDecimal.valueOf(1.3));
         List<ProductionCalendarDto> productionCalendarDtoList = List.of(productionCalendarDto2);
-        List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
+        ProductionCalendarDto predictionProductionCalendarDto1 = new ProductionCalendarDto();
+        productionCalendarDto1.setDate(LocalDate.now());
+        ProductionCalendarDto predictionProductionCalendarDto2 = new ProductionCalendarDto();
+        productionCalendarDto2.setDate(LocalDate.now().plusDays(1));
+        List<ProductionCalendarDto> predictionProductionCalendarDtoList =
+                List.of(predictionProductionCalendarDto1, predictionProductionCalendarDto2);
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.NOTHING);
 

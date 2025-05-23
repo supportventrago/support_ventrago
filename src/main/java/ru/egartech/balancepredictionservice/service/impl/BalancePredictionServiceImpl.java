@@ -37,10 +37,11 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     public void balancePrediction(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
-        log.debug("Получение баланса из BalanceService");
+        log.info("Получение баланса из BalanceService");
         List<BalanceMetricDto> balanceMetricDtoList = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
+        log.info("Получены метрики баланса в количестве: {}", balanceMetricDtoList.size());
 
-        log.debug("Обогащение баланса коэффициентами риска из производственного календаря");
+        log.info("Обогащение баланса коэффициентами риска из производственного календаря");
         LocalDateTime firstTimeMetricBalance = balanceMetricDtoList.stream()
                 .min(Comparator.comparing(BalanceMetricDto::getTime))
                 .orElseThrow(() -> new BusinessException("Не найдена минимальная дата в метриках баланса"))
@@ -58,28 +59,36 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                 .forEach(productionCalendarDto ->
                         balanceMetricDto.setRiskCoefficient(productionCalendarDto.getRiskCoefficient())));
 
-        log.debug("Получение временной отметки начала прогнозного периода");
+        log.info("Получение временной отметки начала прогнозного периода");
         LocalDateTime startPredictionInterval = lastTimeMetricBalance.plusSeconds(step);
+        log.info("Начала прогнозного периода: {}", startPredictionInterval);
 
-        log.debug("Анализ производственного календаря для получения периода прогнозирования");
+        log.info("Анализ производственного календаря для получения периода прогнозирования");
         List<ProductionCalendarDto> predictionProductionCalendarDtoList =
                 productionCalendarService.getCalendarBetweenStartAndNextWorkday(startPredictionInterval.toLocalDate());
+        if (predictionProductionCalendarDtoList.isEmpty()) {
+            throw new BusinessException("Не найдено периода прогнозирования до следующего рабочего дня");
+        }
+        log.info("Период прогнозирования {} - {}", predictionProductionCalendarDtoList.getFirst().getDate(),
+                predictionProductionCalendarDtoList.getLast().getDate());
 
-        log.debug("Анализ данных и построение прогнозов");
+        log.info("Анализ данных и построение прогнозов");
         BalanceDto balance = predictionService
                 .createPrediction(balanceMetricDtoList, predictionProductionCalendarDtoList, startPredictionInterval);
         balance.setBalanceProvider(balanceProvider);
+        log.info("Получен прогноз: {}", balance);
 
-        log.debug("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
+        log.info("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
         switch (balance.getPredictionStatus()) {
             case UP_BALANCE -> {
                 if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetricDtoList)) {
-                    log.debug("По результатам расчета необходимо пополнить баланс");
+                    log.info("По результатам расчета необходимо пополнить баланс");
                     notificationService.sendNotification(balance);
                     balanceService.saveBalance(balance);
+                    log.info("Уведомление о необходимости пополнить баланс отправлено, прогноз сохранен в БД");
                 }
             }
-            case NOTHING -> log.debug("По результатам расчета баланс пополнять не требуется");
+            case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
         }
 
         log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);

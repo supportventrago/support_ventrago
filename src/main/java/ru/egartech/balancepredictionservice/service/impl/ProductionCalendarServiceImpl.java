@@ -93,14 +93,14 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
         if (calendarForCurrentYear.isEmpty()) {
             fillCalendarFromYear(currentYear);
         } else {
-            log.debug("На текущий год производственный календарь уже заполнен");
+            log.info("На текущий год производственный календарь уже заполнен");
         }
         log.debug("Окончание работы метода fillCalendarFromCurrentYear() сервиса ProductionCalendarServiceImpl");
     }
 
     public void fillCalendarFromYear(int year) {
         log.debug("Начало работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl");
-        log.debug("Производственный календарь заполняется на {} год", year);
+        log.info("Производственный календарь заполняется на {} год", year);
         LocalDate firstDayOfNextYear = LocalDate.of(year, Month.JANUARY, FIRST_DAY_IN_JANUARY);
         List<Integer> rowCalendarResponse = productionCalendarClient.getCalendarFromYear(year);
         List<ProductionCalendarEntity> productionCalendarEntities = IntStream.range(0, rowCalendarResponse.size())
