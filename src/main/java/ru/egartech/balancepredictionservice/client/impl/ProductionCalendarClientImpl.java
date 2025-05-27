@@ -32,6 +32,8 @@ public class ProductionCalendarClientImpl implements ProductionCalendarClient {
 
     @Override
     public List<Integer> getCalendarFromYear(int year) {
+        log.info("Выполняется вызов к внешнему сервису ProductionCalendar {}{}", baseUrl, path);
+        log.info("Параметры запроса year={} delimeter={}", year, DELIMITER);
         String response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(path)
@@ -47,7 +49,7 @@ public class ProductionCalendarClientImpl implements ProductionCalendarClient {
         if (Objects.isNull(response) || response.isBlank()) {
             throw new WebClientException("Внешний сервис - " + baseUrl + " вернул пустой ответ");
         }
-        log.debug("Получен ответ от {}: {}", baseUrl, response);
+        log.info("Получен ответ от ProductionCalendar: {}", response);
         return Arrays.stream(response.split(DELIMITER))
                 .map(Integer::parseInt)
                 .collect(Collectors.toList());

@@ -41,21 +41,21 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public String writeToCsvFileBalanceList(List<BalanceMetricDto> balanceList) {
-        log.debug("Начат процесс сохранения списка метрик баланса");
+        log.info("Начат процесс сохранения списка метрик баланса");
         return printToCsv(BALANCE_FILE_NAME, BALANCE_TITLE, fileMapper.mapBalanceDtoListToStringCsvList(balanceList));
     }
 
     @Override
     public String writeToCsvFilePredictionCalendarList(List<ProductionCalendarDto> calendarList,
                                                        LocalDateTime startPredictionInterval) {
-        log.debug("Начат процесс сохранения списка календарей");
+        log.info("Начат процесс сохранения списка коэффициентов прогноза");
         return printToCsv(CALENDAR_FILE_NAME, CALENDAR_TITLE, fileMapper.mapCalendarDtoListToStringCsvList(calendarList, startPredictionInterval, step));
     }
 
     public String printToCsv(String filename, String title, List<String> stringList) {
         String csvFullFileName = String.join("", filename + HYPHEN + UUID.randomUUID() + EXTENSION);
         String fullPath = csvFilePath + SLASH + csvFullFileName;
-        log.debug("Начат процесс сохранения данных в csv файл по пути {}", fullPath);
+        log.info("Начат процесс сохранения данных в csv файл по пути {}", fullPath);
         File csvOutputFile = new File(fullPath);
         try (PrintWriter pw = new PrintWriter(csvOutputFile)) {
             pw.println(title);
@@ -63,7 +63,7 @@ public class FileServiceImpl implements FileService {
         } catch (FileNotFoundException e) {
             throw new FileException("Не найден csv файл по пути " + fullPath);
         }
-        log.debug("Данные в файл {} файл успешно сохранены", fullPath);
+        log.info("Данные в файл {} файл успешно сохранены", fullPath);
         return csvFullFileName;
     }
 }

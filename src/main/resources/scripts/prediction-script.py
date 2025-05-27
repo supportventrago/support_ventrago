@@ -47,7 +47,7 @@ def calculate_holiday_risk(index, ru_holidays, manual_map) -> list:
 def classify_forecast(current, forecast) -> str:
     return "UP_BALANCE" if forecast > current else "NOTHING"
 
-# === 1. Загрузка и подготовка данных ===
+# === Загрузка и подготовка данных ===
 df_balance_metrics = pd.read_csv(DATA_FILENAME)
 df_balance_metrics.columns = [col.strip() for col in df_balance_metrics.columns]
 df_balance_metrics.rename(columns={"Баланс": "Value"}, inplace=True)
@@ -61,11 +61,13 @@ df_forecast_metrics["Time"] = pd.to_datetime(df_forecast_metrics["Time"])
 df_forecast_metrics["RiskCoefficient"] = pd.to_numeric(df_forecast_metrics["RiskCoefficient"], errors="coerce").fillna(1.0)
 df_forecast_metrics.set_index("Time", inplace=True)
 forecast_hours = len(df_forecast_metrics.index)
+print("Данные из csv файлов успешно загружены")
 
-# === 3. Очистка выбросов ===
+# === Очистка выбросов ===
 df_balance_metrics["Value"] = clean_outliers(df_balance_metrics["Value"])
+print("IQR фильтрация успешно проведена")
 
-# === 5. Агрегация ===
+# === Агрегация ===
 df_hourly = df_balance_metrics["Value"].resample("H").mean()
 risk_hourly = df_balance_metrics["RiskCoefficient"].resample("H").mean()
 
@@ -73,8 +75,9 @@ risk_hourly = df_balance_metrics["RiskCoefficient"].resample("H").mean()
 combined = pd.concat([df_hourly, risk_hourly], axis=1).dropna()
 df_hourly = combined.iloc[:, 0]
 risk_hourly = combined.iloc[:, 1]
+print("Метрики баланса были агрегированы по часовому интервалу")
 
-# === 6. Обучение модели ===
+# === Обучение модели ===
 split_index = int(len(df_hourly) * 0.8)
 train_data, test_data = df_hourly[:split_index], df_hourly[split_index:]
 train_risk, test_risk = risk_hourly[:split_index], risk_hourly[split_index:]
@@ -82,6 +85,7 @@ train_risk, test_risk = risk_hourly[:split_index], risk_hourly[split_index:]
 model = sm.tsa.statespace.SARIMAX(train_data, exog=train_risk, order=ORDER, seasonal_order=SEASONAL_ORDER,
                                   enforce_stationarity=False, enforce_invertibility=False)
 results = model.fit()
+print("Обучение модели прошло успешно")
 
 # === 6.1 Проверка остатков ===
 residuals = results.resid.dropna()
@@ -124,3 +128,4 @@ print(f"outputPrecision={int(test_precision)}")
 # === Очистка CSV-файлов ===
 for filename in glob.glob("*.csv"):
     os.remove(filename)
+print("Промежуточные .csv файлы успешно удалены")

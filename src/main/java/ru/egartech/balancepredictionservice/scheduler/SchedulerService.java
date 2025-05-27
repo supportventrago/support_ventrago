@@ -24,9 +24,9 @@ public class SchedulerService {
             lockAtLeastFor = "${application.scheduler.alfa.lock-at-least-for}",
             lockAtMostFor = "${application.scheduler.alfa.lock-at-most-for}")
     public void checkBalanceAlfaJob() {
-        log.debug("Джоба проверки баланса в Альфа-Банке стартонула");
+        log.info("Джоба проверки баланса в Альфа-Банке стартонула");
         balancePredictionService.balancePrediction(BalanceProvider.ALFA_BANK);
-        log.debug("Джоба проверки баланса в Альфа-Банке закончила работу");
+        log.info("Джоба проверки баланса в Альфа-Банке закончила работу");
     }
 
 //    @Scheduled(cron = "-")
@@ -36,9 +36,9 @@ public class SchedulerService {
             lockAtLeastFor = "${application.scheduler.nanduq.lock-at-least-for}",
             lockAtMostFor = "${application.scheduler.nanduq.lock-at-most-for}")
     public void checkBalanceNanduqJob() {
-        log.debug("Джоба проверки баланса в NanduQ-Банке стартонула");
+        log.info("Джоба проверки баланса в NanduQ-Банке стартонула");
         balancePredictionService.balancePrediction(BalanceProvider.NANDUQ_BANK);
-        log.debug("Джоба проверки баланса в NanduQ-Банке закончила работу");
+        log.info("Джоба проверки баланса в NanduQ-Банке закончила работу");
     }
 
     @Scheduled(cron = "${application.scheduler.production-calendar.fill-next-year-job}")
@@ -46,9 +46,9 @@ public class SchedulerService {
             lockAtLeastFor = "${application.scheduler.production-calendar.lock-at-least-for}",
             lockAtMostFor = "${application.scheduler.production-calendar.lock-at-most-for}")
     public void fillProductionCalendarJob() {
-        log.debug("Джоба заполнения производственного календаря стартонула");
+        log.info("Джоба заполнения производственного календаря стартонула");
         productionCalendarService.fillCalendarFromNextYear();
-        log.debug("Джоба заполнения производственного календаря закончила работу");
+        log.info("Джоба заполнения производственного календаря закончила работу");
     }
 
     @Scheduled(initialDelay = 0)
@@ -56,9 +56,9 @@ public class SchedulerService {
             lockAtLeastFor = "PT3M",
             lockAtMostFor = "PT5M")
     public void fillProductionCalendarFromCurrentYearJob() {
-        log.debug("Разовая джоба заполнения производственного календаря за текущий год стартонула");
+        log.info("Разовая джоба заполнения производственного календаря за текущий год стартонула");
         productionCalendarService.fillCalendarFromCurrentYear();
-        log.debug("Разовая джоба заполнения производственного календаря за текущий год закончила работу");
+        log.info("Разовая джоба заполнения производственного календаря за текущий год закончила работу");
     }
 
 }

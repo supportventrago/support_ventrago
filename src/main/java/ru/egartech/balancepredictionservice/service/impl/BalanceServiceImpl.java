@@ -92,7 +92,7 @@ public class BalanceServiceImpl implements BalanceService {
         log.debug("Начало метода определения пополнения баланса счета в {}", balanceProvider);
         Optional<BalanceEntity> optionalBalanceEntity = balanceRepository.findFirstByBalanceProviderOrderByTimestampDesc(balanceProvider);
         if (optionalBalanceEntity.isEmpty()) {
-            log.debug("Записей пополнения баланса на счет {} не найдено. Счет можно пополнить.", balanceProvider);
+            log.info("Записей пополнения баланса на счет {} не найдено. Счет можно пополнить.", balanceProvider);
             return true;
         }
         BalanceDto lastBalance = balanceMapper.mapEntityToDto(optionalBalanceEntity.get());
@@ -107,7 +107,7 @@ public class BalanceServiceImpl implements BalanceService {
         boolean result = IntStream.range(0, values.size() - 1)
                 .mapToObj(i -> values.get(i) > values.get(i + 1))
                 .anyMatch(value -> value);
-        log.debug("Баланс счета {} {} после последнего уведомления от {}",
+        log.info("Баланс счета {} {} после последнего уведомления от {}",
                 balanceProvider, result ? "ПОПОЛНЯЛСЯ" : "НЕ ПОПОЛНЯЛСЯ", lastBalance.getTimestamp());
         log.debug("Окончание метода определения пополнения баланса счета в {}", balanceProvider);
         return result;

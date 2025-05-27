@@ -34,7 +34,8 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                                                     int step,
                                                     int pageIndex,
                                                     int sizePage) {
-        log.debug("Выполняется вызов к внешнему сервису BalanceService");
+        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, path);
+        log.info("Параметры запроса balanceProvider={} start={} end={} step={} pageIndex={} sizePage={} ", balanceProvider, start, end, step, pageIndex, sizePage);
         BalanceDataResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(path)
@@ -50,7 +51,7 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
                 .bodyToMono(new ParameterizedTypeReference<BalanceDataResponseModel>() {})
                 .block();
-        log.debug("Получен ответ от BalanceService: {}", response);
+        log.info("Получен ответ от BalanceService: {}", response);
         return response;
     }
 }
