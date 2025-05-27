@@ -57,7 +57,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                         productionCalendarDto.getDate().equals(balanceMetricDto.getTime().toLocalDate()))
                 .forEach(productionCalendarDto ->
                         balanceMetricDto.setRiskCoefficient(productionCalendarDto.getRiskCoefficient())));
-        log.info("Метрики баланса обогащенные коэффициентами риска {}", balanceMetricDtoList);
+        log.info("Метрики баланса обогащенные коэффициентами риска {}...", balanceMetricDtoList.stream().limit(10).toList());
 
         log.info("Получение временной отметки начала прогнозного периода");
         LocalDateTime startPredictionInterval = lastTimeMetricBalance.plusSeconds(step);

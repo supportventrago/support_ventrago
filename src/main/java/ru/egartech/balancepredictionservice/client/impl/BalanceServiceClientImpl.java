@@ -14,6 +14,7 @@ import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -51,7 +52,10 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
                 .bodyToMono(new ParameterizedTypeReference<BalanceDataResponseModel>() {})
                 .block();
-        log.info("Получен ответ от BalanceService: {}", response);
+        if (Objects.isNull(response) || response.getBalanceList().isEmpty()) {
+            throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
+        }
+        log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
         return response;
     }
 }

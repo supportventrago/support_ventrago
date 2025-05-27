@@ -4,6 +4,8 @@
 * APPLICATION_PROFILE профиль приложения (local, container), default: container
 * APPLICATION_PORT порт на котором будет запущено приложение, default: 8080
 * APPLICATION_LOGGING уровень логирования сервиса (пример info, debug), default: info
+* APPLICATION_HIBERNATE_SHOW_SQL отображение sql запросов, генерируемых hibernate, default: false
+* APPLICATION_HIBERNATE_GENERATE_STATISTICS отображение статистики hibernate по сохранению данных, default: false
 
 
 * DB_DRIVER_CLASS_NAME имя драйвера базы данных в java, default: org.postgresql.Driver

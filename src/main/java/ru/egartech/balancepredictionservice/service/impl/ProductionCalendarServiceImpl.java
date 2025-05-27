@@ -124,7 +124,7 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
     }
 
     public void setRiskCoefficient(List<ProductionCalendarEntity> productionCalendarEntities) {
-        log.info("Коэффициенты рисков из настроек: \n {}", riskCoefficientProperties.getRiskCoefficientToString());
+        log.info("Коэффициенты рисков из настроек: \n{}", riskCoefficientProperties.getRiskCoefficientToString());
         log.debug("Установка основных коэффициентов риска");
         productionCalendarEntities.forEach(productionCalendarEntity -> {
             if (ProductionCalendarDayType.NON_WORKDAY.equals(productionCalendarEntity.getType())) { // выходной день
