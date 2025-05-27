@@ -82,7 +82,7 @@ public class FileServiceTest {
         verify(fileMapper, times(1)).mapCalendarDtoListToStringCsvList(anyList(), any(), anyInt());
         verify(fileService, times(1)).printToCsv(any(), any(), anyList());
         List<String> logs = List.of(
-                "Начат процесс сохранения списка календарей"
+                "Начат процесс сохранения списка коэффициентов прогноза"
         );
         assertThat(output).contains(logs);
     }

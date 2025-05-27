@@ -42,7 +42,7 @@ public class PredictionServiceImpl implements PredictionService {
         String commandInputBalanceDataFilename = fileService.writeToCsvFileBalanceList(balanceDtos);
         String commandInputCalendarDataFilename =
                 fileService.writeToCsvFilePredictionCalendarList(productionCalendarDtoList, startPredictionInterval);
-        log.debug("Вызов python скрипта следующей командой: {} {} {} {}",
+        log.info("Вызов python скрипта следующей командой: {} {} {} {}",
                 command, scriptName, commandInputBalanceDataFilename, commandInputCalendarDataFilename);
         BalanceDto balance;
         try {
@@ -55,9 +55,9 @@ public class PredictionServiceImpl implements PredictionService {
             String rowDataString = rowData.stream()
                     .reduce((str1, str2) -> String.join(",\n", str1, str2))
                     .orElse("");
-            log.debug("Логи python скрипта:\n{}", rowDataString);
+            log.info("Логи python скрипта:\n{}", rowDataString);
             balance = balanceMapper.mapListStringToPredictionDto(rowData);
-            log.debug("Обработанные данные от python скрипта: {}", balance);
+            log.info("Обработанные данные от python скрипта: {}", balance);
         } catch (IOException e) {
             throw new ExternalCommandException("python скрипт, сообщение - " + e.getMessage());
         }

@@ -3,7 +3,6 @@ package ru.egartech.balancepredictionservice.client.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -11,8 +10,6 @@ import reactor.core.publisher.Mono;
 import ru.egartech.balancepredictionservice.client.NotificationServiceClient;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.notification.NotificationModel;
-
-import java.time.ZoneId;
 
 @Slf4j
 @Component
@@ -28,7 +25,8 @@ public class NotificationServiceClientImpl implements NotificationServiceClient 
 
     @Override
     public void sendNotification(NotificationModel notificationModel) {
-        log.debug("Выполняется вызов к внешнему сервису NotificationService");
+        log.info("Выполняется вызов к внешнему сервису NotificationService {}{}", baseUrl, path);
+        log.info("Тело запроса {}", notificationModel);
         webClient.post()
                 .uri(baseUrl, uriBuilder -> uriBuilder.path(path).build())
                 .bodyValue(notificationModel)
@@ -37,6 +35,6 @@ public class NotificationServiceClientImpl implements NotificationServiceClient 
                         error -> Mono.error(new WebClientException("Внешний сервис - NotificationService, Code - " + error.statusCode())))
                 .bodyToMono(Object.class)
                 .block();
-        log.debug("Получен ответ от NotificationService");
+        log.info("Получен ответ от NotificationService");
     }
 }
