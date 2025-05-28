@@ -17,8 +17,6 @@ public class SchedulerService {
     private final BalancePredictionService balancePredictionService;
     private final ProductionCalendarService productionCalendarService;
 
-//    @Scheduled(cron = "-")
-//    @Scheduled(fixedDelay = 1000000)
     @Scheduled(cron = "${application.scheduler.alfa.check-balance-job}")
     @SchedulerLock(name = "checkBalanceAlfaJob",
             lockAtLeastFor = "${application.scheduler.alfa.lock-at-least-for}",
@@ -29,8 +27,6 @@ public class SchedulerService {
         log.info("Джоба проверки баланса в Альфа-Банке закончила работу");
     }
 
-//    @Scheduled(cron = "-")
-//    @Scheduled(fixedDelay = 1000000)
     @Scheduled(cron = "${application.scheduler.nanduq.check-balance-job}")
     @SchedulerLock(name = "checkBalanceNanduqJob",
             lockAtLeastFor = "${application.scheduler.nanduq.lock-at-least-for}",
