@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.service;
 
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 
 import java.util.List;
@@ -44,4 +45,21 @@ public interface BalanceService {
      * false - счет не пополнялся с последнего прогноза (предыдущие прогнозы имеются)
      */
     boolean isBalanceReplenishedOrIsNewBalance(BalanceProvider balanceProvider, List<BalanceMetricDto> balanceMetrics);
+
+    /**
+     * Метод очистки метрик баланса от пополнений, очищает переданный в метод список метрик
+     *
+     * @param balanceMetrics список метрик баланса счета для очищения от пополнений
+     */
+    void calculateMetricsWithoutUpBalance(List<BalanceMetricDto> balanceMetrics);
+
+    /**
+     * Метод подсчета суммы пополнения баланса
+     *
+     * @param balanceProvider енам счета по которому будет проводиться анализ
+     * @param currentBalance текущее сумма на счета (согласно полученных метрик от сервиса балансов)
+     * @param predict (объект с сырыми значениями прогноза от python скрипта)
+     * @return объект с данными о прогнозируемом балансе и пополнении
+     */
+    BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict);
 }

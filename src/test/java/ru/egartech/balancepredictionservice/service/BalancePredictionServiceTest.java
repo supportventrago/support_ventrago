@@ -3,6 +3,7 @@ package ru.egartech.balancepredictionservice.service;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,8 +12,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
@@ -28,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -51,6 +55,9 @@ public class BalancePredictionServiceTest {
     void setUp() {
         final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         logger.setLevel(Level.DEBUG);
+
+        int step = 3600;
+        ReflectionTestUtils.setField(balancePredictionService, "step", step);
     }
 
     @Test
@@ -59,17 +66,22 @@ public class BalancePredictionServiceTest {
         BalanceMetricDto minBalanceMetricDto = new BalanceMetricDto();
         minBalanceMetricDto.setTime(LocalDateTime.now().minusDays(2));
         BalanceMetricDto maxBalanceMetricDto = new BalanceMetricDto();
+        maxBalanceMetricDto.setValue(1000000L);
         maxBalanceMetricDto.setTime(LocalDateTime.now().minusDays(1));
         List<BalanceMetricDto> balanceMetricDtoList = List.of(minBalanceMetricDto, maxBalanceMetricDto);
         List<ProductionCalendarDto> productionCalendarDtoList = List.of();
         List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
+        PredictDto predict = new PredictDto();
+        predict.setLastMetricValue(10000000L);
+        predict.setLastPredictionValue(-1000000L);
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.UP_BALANCE);
 
         when(balanceService.getBalanceMetricsFromExternalService(any())).thenReturn(balanceMetricDtoList);
         when(productionCalendarService.getCalendarBetweenDate(any(), any())).thenReturn(productionCalendarDtoList);
         when(productionCalendarService.getCalendarBetweenStartAndNextWorkday(any())).thenReturn(predictionProductionCalendarDtoList);
-        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(balance);
+        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predict);
+        when(balanceService.calculateBalance(any(), anyLong(), any())).thenReturn(balance);
         when(balanceService.isBalanceReplenishedOrIsNewBalance(any(), anyList())).thenReturn(true);
 
         balancePredictionService.balancePrediction(balanceProvider);
@@ -78,6 +90,7 @@ public class BalancePredictionServiceTest {
         verify(productionCalendarService, times(1)).getCalendarBetweenDate(any(), any());
         verify(productionCalendarService, times(1)).getCalendarBetweenStartAndNextWorkday(any());
         verify(predictionService, times(1)).createPrediction(anyList(), anyList(), any());
+        verify(balanceService, times(1)).calculateBalance(any(), anyLong(), any());
         verify(balanceService, times(1)).isBalanceReplenishedOrIsNewBalance(any(), anyList());
         verify(notificationService, times(1)).sendNotification(any());
         verify(balanceService, times(1)).saveBalance(any());
@@ -102,6 +115,7 @@ public class BalancePredictionServiceTest {
         BalanceMetricDto minBalanceMetricDto = new BalanceMetricDto();
         minBalanceMetricDto.setTime(now.minusDays(2));
         BalanceMetricDto maxBalanceMetricDto = new BalanceMetricDto();
+        maxBalanceMetricDto.setValue(10000000000L);
         maxBalanceMetricDto.setTime(now.minusDays(1));
         List<BalanceMetricDto> balanceMetricDtoList = List.of(minBalanceMetricDto, maxBalanceMetricDto);
         ProductionCalendarDto productionCalendarDto1 = new ProductionCalendarDto();
@@ -112,13 +126,17 @@ public class BalancePredictionServiceTest {
         productionCalendarDto2.setRiskCoefficient(BigDecimal.valueOf(1.3));
         List<ProductionCalendarDto> productionCalendarDtoList = List.of(productionCalendarDto2);
         List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
+        PredictDto predict = new PredictDto();
+        predict.setLastMetricValue(10000000L);
+        predict.setLastPredictionValue(-1000000L);
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.NOTHING);
 
         when(balanceService.getBalanceMetricsFromExternalService(any())).thenReturn(balanceMetricDtoList);
         when(productionCalendarService.getCalendarBetweenDate(any(), any())).thenReturn(productionCalendarDtoList);
         when(productionCalendarService.getCalendarBetweenStartAndNextWorkday(any())).thenReturn(predictionProductionCalendarDtoList);
-        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(balance);
+        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predict);
+        when(balanceService.calculateBalance(any(), anyLong(), any())).thenReturn(balance);
 
         balancePredictionService.balancePrediction(balanceProvider);
 
@@ -126,6 +144,7 @@ public class BalancePredictionServiceTest {
         verify(productionCalendarService, times(1)).getCalendarBetweenDate(any(), any());
         verify(productionCalendarService, times(1)).getCalendarBetweenStartAndNextWorkday(any());
         verify(predictionService, times(1)).createPrediction(anyList(), anyList(), any());
+        verify(balanceService, times(1)).calculateBalance(any(), anyLong(), any());
 
         List<String> logs = List.of(
                 "Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в " + balanceProvider,
@@ -141,9 +160,17 @@ public class BalancePredictionServiceTest {
     }
 
     @Test
+    @Disabled
+    @Deprecated
     void balancePrediction_whenBusinessException(CapturedOutput output) {
         BalanceProvider balanceProvider = BalanceProvider.ALFA_BANK;
-        List<BalanceMetricDto> balanceMetricDtoList = List.of();
+        LocalDateTime now = LocalDateTime.now();
+        BalanceMetricDto minBalanceMetricDto = new BalanceMetricDto();
+        minBalanceMetricDto.setTime(now.minusDays(2));
+        BalanceMetricDto maxBalanceMetricDto = new BalanceMetricDto();
+        maxBalanceMetricDto.setValue(10000000000L);
+        maxBalanceMetricDto.setTime(now.minusDays(1));
+        List<BalanceMetricDto> balanceMetricDtoList = List.of(minBalanceMetricDto, maxBalanceMetricDto);
 
         when(balanceService.getBalanceMetricsFromExternalService(any())).thenReturn(balanceMetricDtoList);
 

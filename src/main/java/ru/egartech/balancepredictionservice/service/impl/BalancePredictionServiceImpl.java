@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
@@ -40,6 +41,12 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Получение баланса из BalanceService");
         List<BalanceMetricDto> balanceMetricDtoList = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
 
+        log.info("Сохранение последней метрики баланса как текущего значения счета");
+        long currentBalance = balanceMetricDtoList.getLast().getValue();
+
+        log.info("Исключение пополнений из метрик баланса");
+        balanceService.calculateMetricsWithoutUpBalance(balanceMetricDtoList);
+
         log.info("Обогащение баланса коэффициентами риска из производственного календаря");
         LocalDateTime firstTimeMetricBalance = balanceMetricDtoList.stream()
                 .min(Comparator.comparing(BalanceMetricDto::getTime))
@@ -69,22 +76,23 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Интервал периода прогнозирования определен");
 
         log.info("Анализ данных и построение прогнозов");
-        BalanceDto balance = predictionService
+        PredictDto predict = predictionService
                 .createPrediction(balanceMetricDtoList, predictionProductionCalendarDtoList, startPredictionInterval);
-        balance.setBalanceProvider(balanceProvider);
+
+        log.info("Вычисление суммы пополнения");
+        BalanceDto balance = balanceService.calculateBalance(balanceProvider, currentBalance, predict);
 
         log.info("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
         switch (balance.getPredictionStatus()) {
             case UP_BALANCE -> {
                 if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetricDtoList)) {
-                    log.info("По результатам расчета необходимо пополнить баланс");
+                    log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
                     notificationService.sendNotification(balance);
                     balanceService.saveBalance(balance);
                 }
             }
             case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
         }
-
         log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
     }
 }

@@ -8,13 +8,16 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
+import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
 import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
+import ru.egartech.balancepredictionservice.utils.NumberPredictor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,6 +26,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -39,6 +43,8 @@ public class BalanceServiceImpl implements BalanceService {
     private int startPageIndex;
     @Value("${application.external-service.balance-service.pagination.size-page}")
     private int sizePage;
+    @Value("${application.business-logic.prediction-balance.thresh-hold}")
+    private long threshHold;
 
     private final BalanceServiceClient balanceServiceClient;
     private final BalanceMapper balanceMapper;
@@ -47,7 +53,8 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
-        LocalDate end = LocalDate.now();
+//        LocalDate end = LocalDate.now();
+        LocalDate end = LocalDate.of(2025, 4, 28);
         LocalDate start = end.minusMonths(countMonths);
         BalanceDataResponseModel balanceDataResponseModel =
                 balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
@@ -113,6 +120,60 @@ public class BalanceServiceImpl implements BalanceService {
         return result;
     }
 
+    @Override
+    public void calculateMetricsWithoutUpBalance(List<BalanceMetricDto> balanceMetrics) {
+        // определение тренда на повышение баланса
+        List<BalanceMetricDto> upBalanceMetrics = IntStream.range(0, balanceMetrics.size() - 1)
+                .filter(i -> balanceMetrics.get(i).getValue() < balanceMetrics.get(i + 1).getValue())
+                .mapToObj(i -> balanceMetrics.get(i + 1))
+                .toList();
 
+        AtomicLong upBalance = new AtomicLong(0);
+        IntStream.range(0, balanceMetrics.size())
+                .forEach(i -> {
+                    boolean b = upBalanceMetrics.stream()
+                            .anyMatch(balanceMetricDto -> balanceMetricDto.getTime().equals(balanceMetrics.get(i).getTime()));
+                    if (b) {
+                        List<Long> valuesForPredictDownBalance;
+                        Long resultPredictDownBalance;
+                        if (i > 3) {
+                            valuesForPredictDownBalance = List.of(balanceMetrics.get(i - 4).getValue(),
+                                    balanceMetrics.get(i - 3).getValue(),
+                                    balanceMetrics.get(i - 2).getValue(),
+                                    balanceMetrics.get(i - 1).getValue());
+                            resultPredictDownBalance = NumberPredictor
+                                    .predictNumbers(valuesForPredictDownBalance, 1, NumberPredictor.PredictionDirection.FORWARD)
+                                    .getFirst();
+                        } else {
+                            valuesForPredictDownBalance = List.of(balanceMetrics.get(i + 1).getValue(),
+                                    balanceMetrics.get(i + 2).getValue(),
+                                    balanceMetrics.get(i + 3).getValue(),
+                                    balanceMetrics.get(i + 4).getValue());
+                            resultPredictDownBalance = NumberPredictor
+                                    .predictNumbers(valuesForPredictDownBalance, 1, NumberPredictor.PredictionDirection.BACKWARD)
+                                    .getFirst();
+                        }
+                        upBalance.set(balanceMetrics.get(i).getValue() - resultPredictDownBalance);
+                    }
+                    balanceMetrics.get(i).setValue(balanceMetrics.get(i).getValue() - upBalance.get());
+                });
+    }
 
+    @Override
+    public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict) {
+        BalanceDto balance = new BalanceDto();
+        long sumDownBalance = balance.getCurrentBalance() - balance.getPredictionBalance();
+        balance.setCurrentBalance(currentBalance);
+        balance.setPredictionBalance(currentBalance - sumDownBalance);
+        boolean isUpBalance = currentBalance - sumDownBalance - threshHold < 0;
+        if (isUpBalance) {
+            balance.setBalanceReplenishment(sumDownBalance - currentBalance + threshHold);
+            balance.setPredictionStatus(PredictionStatus.UP_BALANCE);
+        } else {
+            balance.setBalanceReplenishment(0L);
+            balance.setPredictionStatus(PredictionStatus.NOTHING);
+        }
+        log.info("Баланс = {}", balance);
+        return balance;
+    }
 }

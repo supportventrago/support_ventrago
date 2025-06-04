@@ -5,6 +5,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
@@ -46,7 +47,7 @@ public interface BalanceMapper {
     @Mapping(target = "timestamp", ignore = true)
     BalanceEntity mapDtoToEntity(BalanceDto dto);
 
-    default BalanceDto mapListStringToPredictionDto(List<String> rowData) {
+    default BalanceDto mapListStringToBalanceDto(List<String> rowData) {
         Map<String, String> keyValueMap = rowData.stream()
                 .map(kv -> kv.split(REGEX))
                 .filter(kvArray -> kvArray.length == 2)
@@ -66,5 +67,23 @@ public interface BalanceMapper {
         balance.setPredictionStatus(PredictionStatus.valueOf(keyValueMap.get(OUTPUT_STATUS)));
         balance.setPrecisionPercentage(Integer.valueOf(keyValueMap.get(OUTPUT_PRECISION)));
         return balance;
+    }
+
+    default PredictDto mapListStringToPredictDto(List<String> rowData) {
+        Map<String, String> keyValueMap = rowData.stream()
+                .map(kv -> kv.split(REGEX))
+                .filter(kvArray -> kvArray.length == 2)
+                .filter(kvArray -> searchKeys.stream().anyMatch(kv -> kv.equals(kvArray[0])))
+                .collect(Collectors.toMap(kv -> kv[0], kv -> kv[1]));
+        String rowDataString = rowData.stream()
+                .reduce((str1, str2) -> String.join(NEW_LINE_SYMBOL, str1, str2))
+                .orElse("");
+        if(keyValueMap.isEmpty()) {
+            throw new ExternalCommandException("python скрипт отработал некорректно. Логи скрипта:\n" + rowDataString);
+        }
+        PredictDto predict = new PredictDto();
+        predict.setLastMetricValue(Long.parseLong(keyValueMap.get(OUTPUT_CURRENT_BALANCE)));
+        predict.setLastPredictionValue(Long.parseLong(keyValueMap.get(OUTPUT_PREDICTION_BALANCE)));
+        return predict;
     }
 }
