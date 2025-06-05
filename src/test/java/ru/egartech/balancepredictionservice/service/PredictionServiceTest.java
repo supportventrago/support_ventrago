@@ -14,8 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
@@ -93,18 +93,17 @@ public class PredictionServiceTest {
 
         when(fileService.writeToCsvFileBalanceList(any())).thenReturn(balanceDataFilename);
         when(fileService.writeToCsvFilePredictionCalendarList(any(), any())).thenReturn(calendarDataFilename);
-        when(balanceMapper.mapListStringToPredictionDto(any())).thenReturn(new BalanceDto());
+        when(balanceMapper.mapListStringToPredictDto(any())).thenReturn(new PredictDto());
 
         predictionService.createPrediction(metricDtos, productionCalendarDtos, any());
 
         verify(fileService, times(1)).writeToCsvFileBalanceList(any());
         verify(fileService, times(1)).writeToCsvFilePredictionCalendarList(any(), any());
-        verify(balanceMapper, times(1)).mapListStringToPredictionDto(any());
+        verify(balanceMapper, times(1)).mapListStringToPredictDto(any());
         List<String> logs = List.of(
                 "Начало работы метода createPrediction() сервиса PredictionServiceImpl",
                 String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, balanceDataFilename, calendarDataFilename),
                 "Логи python скрипта:\n",
-                "Обработанные данные от python скрипта:",
                 "Окончание работы метода createPrediction() сервиса PredictionServiceImpl"
         );
         assertThat(output).contains(logs);

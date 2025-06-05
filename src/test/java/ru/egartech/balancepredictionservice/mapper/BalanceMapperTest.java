@@ -8,9 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
-import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,10 +38,6 @@ public class BalanceMapperTest {
         metricDto.setValue(1000000L);
         long expectedCurrentBalance = 500000;
         long expectedPredictionBalance = 1054166;
-        long expectedDelta = 554166;
-        int expectedCountHoursPrediction = 24;
-        PredictionStatus expectedStatus = PredictionStatus.UP_BALANCE;
-        Integer expectedPrecision = 62;
         List<String> rowData = List.of(
                 "Shapiro-Wilk: stat = 0.8073, p = 0.1321",
                 "The remains are normal (p > 0.1)",
@@ -57,14 +52,10 @@ public class BalanceMapperTest {
                 "outputPrecision=62"
         );
 
-        BalanceDto balanceDto = balanceMapper.mapListStringToPredictionDto(rowData);
+        PredictDto predictDto = balanceMapper.mapListStringToPredictDto(rowData);
 
-        assertEquals(expectedCurrentBalance, balanceDto.getCurrentBalance());
-        assertEquals(expectedPredictionBalance, balanceDto.getPredictionBalance());
-        assertEquals(expectedDelta, balanceDto.getBalanceReplenishment());
-        assertEquals(expectedCountHoursPrediction, balanceDto.getCountHoursPrediction());
-        assertEquals(expectedStatus, balanceDto.getPredictionStatus());
-        assertEquals(expectedPrecision, balanceDto.getPrecisionPercentage());
+        assertEquals(expectedCurrentBalance, predictDto.getLastMetricValue());
+        assertEquals(expectedPredictionBalance, predictDto.getLastPredictionValue());
     }
 
 }

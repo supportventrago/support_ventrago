@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.service;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +26,7 @@ import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.impl.BalanceServiceImpl;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -155,6 +157,47 @@ public class BalanceServiceTest {
 
         verify(balanceRepository, times(1)).findFirstByBalanceProviderOrderByTimestampDesc(any());
         assertTrue(actualResult);
+    }
+
+    @Test
+    void calculateMetricsWithoutUpBalance_whenHappyPath() {
+        LocalDateTime now = LocalDateTime.now();
+        BalanceMetricDto dto1_1 = new BalanceMetricDto(now.minusHours(11), 10000L);
+        BalanceMetricDto dto1_2 = new BalanceMetricDto(now.minusHours(10), 9000L);
+        BalanceMetricDto dto1_3 = new BalanceMetricDto(now.minusHours(9), 8000L);
+        BalanceMetricDto dto1_4 = new BalanceMetricDto(now.minusHours(8), 7000L);
+        BalanceMetricDto dto1_5 = new BalanceMetricDto(now.minusHours(7), 15000L);
+        BalanceMetricDto dto1_6 = new BalanceMetricDto(now.minusHours(6), 14000L);
+        BalanceMetricDto dto1_7 = new BalanceMetricDto(now.minusHours(5), 13000L);
+        BalanceMetricDto dto1_8 = new BalanceMetricDto(now.minusHours(4), 20000L);
+        BalanceMetricDto dto1_9 = new BalanceMetricDto(now.minusHours(3), 19000L);
+        BalanceMetricDto dto1_10 = new BalanceMetricDto(now.minusHours(2), 18000L);
+        BalanceMetricDto dto1_11 = new BalanceMetricDto(now.minusHours(1), 17000L);
+        BalanceMetricDto dto1_12 = new BalanceMetricDto(now, 16000L);
+        List<BalanceMetricDto> sourceBalanceMetrics =
+                List.of(dto1_1, dto1_2, dto1_3, dto1_4, dto1_5, dto1_6, dto1_7, dto1_8, dto1_9, dto1_10, dto1_11, dto1_12);
+        List<BalanceMetricDto> test = new ArrayList<>(sourceBalanceMetrics);
+        BalanceMetricDto dto2_1 = new BalanceMetricDto(now.minusHours(11), 10000L);
+        BalanceMetricDto dto2_2 = new BalanceMetricDto(now.minusHours(10), 9000L);
+        BalanceMetricDto dto2_3 = new BalanceMetricDto(now.minusHours(9), 8000L);
+        BalanceMetricDto dto2_4 = new BalanceMetricDto(now.minusHours(8), 7000L);
+        BalanceMetricDto dto2_5 = new BalanceMetricDto(now.minusHours(7), 6000L);
+        BalanceMetricDto dto2_6 = new BalanceMetricDto(now.minusHours(6), 5000L);
+        BalanceMetricDto dto2_7 = new BalanceMetricDto(now.minusHours(5), 4000L);
+        BalanceMetricDto dto2_8 = new BalanceMetricDto(now.minusHours(4), 3000L);
+        BalanceMetricDto dto2_9 = new BalanceMetricDto(now.minusHours(3), 2000L);
+        BalanceMetricDto dto2_10 = new BalanceMetricDto(now.minusHours(2), 1000L);
+        BalanceMetricDto dto2_11 = new BalanceMetricDto(now.minusHours(1), 0L);
+        BalanceMetricDto dto2_12 = new BalanceMetricDto(now, -1000L);
+        List<BalanceMetricDto> actualBalanceMetrics =
+                List.of(dto2_1, dto2_2, dto2_3, dto2_4, dto2_5, dto2_6, dto2_7, dto2_8, dto2_9, dto2_10, dto2_11, dto2_12);
+        //        List<BalanceMetricDto> sourceBalanceMetrics = ReadCsv.readBalanceMetricList();
+
+        balanceService.calculateMetricsWithoutUpBalance(test);
+
+        Assertions.assertEquals(test.size(), actualBalanceMetrics.size());
+        Assertions.assertEquals(test.get(11), actualBalanceMetrics.get(11));
+
     }
 
     private List<BalanceMetricDto> getBalanceMetrics(LocalDateTime time, boolean isReplenished) {

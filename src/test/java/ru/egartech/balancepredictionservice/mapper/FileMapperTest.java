@@ -61,11 +61,12 @@ public class FileMapperTest {
         List<ProductionCalendarDto> productionCalendarDtoList = List.of(productionCalendarDto1, productionCalendarDto2);
         LocalDateTime start = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         int step = 3600;
+        int hours = 24;
 //        String expectedString = String.join(",",
 //                metricDto.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
 //                metricDto.getValue().toString(),
 //                metricDto.getRiskCoefficient().toString());
-        List<String> actualListString = fileMapper.mapCalendarDtoListToStringCsvList(productionCalendarDtoList, start, step);
+        List<String> actualListString = fileMapper.mapCalendarDtoListToStringCsvList(productionCalendarDtoList, start, step, hours);
 
         assertEquals(24, actualListString.size());
     }

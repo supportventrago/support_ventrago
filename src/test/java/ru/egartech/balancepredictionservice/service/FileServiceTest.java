@@ -74,12 +74,12 @@ public class FileServiceTest {
 
     @Test
     void writeToCsvFilePredictionCalendarList_happyPath(CapturedOutput output) {
-        when(fileMapper.mapCalendarDtoListToStringCsvList(any(), any(), anyInt())).thenReturn(List.of());
+        when(fileMapper.mapCalendarDtoListToStringCsvList(any(), any(), anyInt(), anyInt())).thenReturn(List.of());
         doReturn("").when(fileService).printToCsv(any(), any(), anyList());
 
         fileService.writeToCsvFilePredictionCalendarList(anyList(), any());
 
-        verify(fileMapper, times(1)).mapCalendarDtoListToStringCsvList(anyList(), any(), anyInt());
+        verify(fileMapper, times(1)).mapCalendarDtoListToStringCsvList(anyList(), any(), anyInt(), anyInt());
         verify(fileService, times(1)).printToCsv(any(), any(), anyList());
         List<String> logs = List.of(
                 "Начат процесс сохранения списка коэффициентов прогноза"

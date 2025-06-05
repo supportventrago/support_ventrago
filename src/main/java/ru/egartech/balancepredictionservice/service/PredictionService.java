@@ -1,7 +1,7 @@
 package ru.egartech.balancepredictionservice.service;
 
-import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 
 import java.time.LocalDateTime;
@@ -24,7 +24,7 @@ public interface PredictionService {
      *                                 (рассчитывается как время последней метрики баланса + шаг метрик баланса)
      * @return объект с прогнозными данными баланса, полученный после парсинга данных от python скрипта
      */
-    BalanceDto createPrediction(List<BalanceMetricDto> balanceDtos,
+    PredictDto createPrediction(List<BalanceMetricDto> balanceDtos,
                                 List<ProductionCalendarDto> productionCalendarDtoList,
                                 LocalDateTime startPredictionInterval);
 }

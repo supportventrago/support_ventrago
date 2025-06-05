@@ -7,6 +7,7 @@ import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,15 +23,18 @@ public interface FileMapper {
 
     default List<String> mapCalendarDtoListToStringCsvList(List<ProductionCalendarDto> productionCalendarDtoList,
                                                            LocalDateTime startPredictionInterval,
-                                                           int step) {
+                                                           int step,
+                                                           int offsetHours) {
         LocalDateTime iterator = startPredictionInterval;
         LocalDate endDate = productionCalendarDtoList.stream()
                 .max(Comparator.comparing(ProductionCalendarDto::getDate))
                 .orElseThrow()
                 .getDate();
-        LocalDateTime endTime = LocalDateTime.of(endDate, iterator.toLocalTime());
+        LocalTime endTime = iterator.toLocalTime().plusHours(offsetHours);
+//        LocalTime endTime = LocalTime.of(19, 0);
+        LocalDateTime endDateTime = LocalDateTime.of(endDate, endTime);
         List<String> resultList = new ArrayList<>();
-        while (iterator.isBefore(endTime)) {
+        while (iterator.isBefore(endDateTime)) {
             for (ProductionCalendarDto productionCalendarDto : productionCalendarDtoList) {
                 if (productionCalendarDto.getDate().equals(iterator.toLocalDate())) {
                     resultList.add(this.mapCalendarDtoToStringCsv(iterator, productionCalendarDto.getRiskCoefficient()));
