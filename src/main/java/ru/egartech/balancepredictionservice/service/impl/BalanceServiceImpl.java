@@ -162,7 +162,7 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict) {
         BalanceDto balance = new BalanceDto();
-        long sumDownBalance = balance.getCurrentBalance() - balance.getPredictionBalance();
+        long sumDownBalance = predict.getLastMetricValue() - predict.getLastPredictionValue();
         balance.setCurrentBalance(currentBalance);
         balance.setPredictionBalance(currentBalance - sumDownBalance);
         boolean isUpBalance = currentBalance - sumDownBalance - threshHold < 0;
