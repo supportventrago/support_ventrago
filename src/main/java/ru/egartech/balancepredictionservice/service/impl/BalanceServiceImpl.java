@@ -53,8 +53,7 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
-//        LocalDate end = LocalDate.now();
-        LocalDate end = LocalDate.of(2025, 4, 28);
+        LocalDate end = LocalDate.now();
         LocalDate start = end.minusMonths(countMonths);
         BalanceDataResponseModel balanceDataResponseModel =
                 balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
