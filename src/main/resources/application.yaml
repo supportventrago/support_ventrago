@@ -32,6 +32,9 @@ management:
       probes:
         enabled: true
 
+shedlock:
+  enabled: ${SHEDLOCK_ENABLED:true}
+
 application:
   business-logic:
     prediction-balance:
