@@ -41,7 +41,7 @@ application:
     balance-service:
       base-url: ${BALANCE_SERVICE_BASE_URL}
       get-balance-range: ${BALANCE_SERVICE_GET_BALANCE_RANGE_PATH:/api/v1/balance-range}
-      count-months-for-selection: ${BALANCE_SERVICE_COUNT_MONTHS_FOR_SELECTION:3}
+      count-days-for-selection: ${BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION:30}
       step-for-selection: ${BALANCE_SERVICE_STEP_FOR_SELECTION:3600}
       pagination:
         start-page-index: ${BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX:1}

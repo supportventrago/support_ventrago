@@ -20,7 +20,7 @@
 
 * BALANCE_SERVICE_BASE_URL корневой путь к сервису балансов, default: -
 * BALANCE_SERVICE_GET_BALANCE_RANGE_PATH путь к сервису балансов для получения диапазона балансов, default: /api/v1/balance-range
-* BALANCE_SERVICE_COUNT_MONTHS_FOR_SELECTION период за который необходимо получить статистику баланса (в месяцах), default: 3
+* BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION период за который необходимо получить статистику баланса (в днях), default: 30
 * BALANCE_SERVICE_STEP_FOR_SELECTION интервал времени между соседними элементами в статистике баланса (в секундах), default: 3600
 * BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX индекс страницы пагинации, default: 1
 * BALANCE_SERVICE_PAGINATION_SIZE_PAGE кол-во элементов на странице пагинации, default: 50
