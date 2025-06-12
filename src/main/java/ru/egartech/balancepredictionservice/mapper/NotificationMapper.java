@@ -16,6 +16,7 @@ public interface NotificationMapper {
     String MAP_LONG_TO_BIG_DECIMAL = "mapLongToBigDecimal";
 
     @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "balanceProvider", source = "balanceProvider")
     @Mapping(target = "currentBalance", source = "currentBalance", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
     @Mapping(target = "predictionBalance", source = "predictionBalance", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
     @Mapping(target = "delta", source = "balanceReplenishment", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
@@ -24,6 +25,6 @@ public interface NotificationMapper {
 
     @Named(MAP_LONG_TO_BIG_DECIMAL)
     default BigDecimal mapLongToBigDecimal(Long longValue) {
-        return BigDecimal.valueOf(longValue).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        return BigDecimal.valueOf(longValue).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
     }
 }

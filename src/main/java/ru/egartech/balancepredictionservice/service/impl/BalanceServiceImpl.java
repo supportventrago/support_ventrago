@@ -53,7 +53,7 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
-        LocalDate end = LocalDate.now();
+        LocalDate end = LocalDateTime.now().minusSeconds(step).toLocalDate();
         LocalDate start = end.minusDays(countDays);
         BalanceDataResponseModel balanceDataResponseModel =
                 balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
@@ -161,6 +161,8 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict) {
         BalanceDto balance = new BalanceDto();
+        balance.setBalanceProvider(balanceProvider);
+        balance.setPrecisionPercentage(80);
         long sumDownBalance = predict.getLastMetricValue() - predict.getLastPredictionValue();
         balance.setCurrentBalance(currentBalance);
         balance.setPredictionBalance(currentBalance - sumDownBalance);
