@@ -270,3 +270,8 @@ print(f"outputDeltaTreshHold={int(delta)}")
 print(f"outputCountHoursPrediction={forecast_hours}")
 print(f"outputStatus={status}")
 print(f"outputPrecision={int(precision)}")
+
+# === Очистка CSV-файлов ===
+for filename in glob.glob("*.csv"):
+    os.remove(filename)
+print("Промежуточные .csv файлы успешно удалены")
