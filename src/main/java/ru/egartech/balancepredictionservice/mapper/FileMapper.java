@@ -34,9 +34,11 @@ public interface FileMapper {
         }
 
         LocalDateTime endDateTime = startPredictionInterval.plusMinutes(periodPrediction);
-        LocalDateTime tomorrow = LocalDateTime.of(startPredictionInterval.toLocalDate(), LocalTime.of(0, 0, 0));
+        LocalDateTime tomorrow = LocalDateTime
+                .of(startPredictionInterval.toLocalDate(), LocalTime.of(0, 0, 0))
+                .plusDays(1);
 
-        if (productionCalendarDtoList.size() > 2 && endDateTime.isAfter(tomorrow)) {
+        if (productionCalendarDtoList.size() > 2 && !endDateTime.isBefore(tomorrow)) {
             int days = productionCalendarDtoList.size() - 2;
             periodPrediction = periodPrediction + (days * 24 * 60);
             endDateTime = startPredictionInterval.plusMinutes(periodPrediction);
