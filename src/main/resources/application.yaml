@@ -38,7 +38,7 @@ shedlock:
 application:
   business-logic:
     prediction-balance:
-      offset-hours: ${BUSINESS_LOGIC_PREDICTION_BALANCE_OFFSET_HOURS:2}
+      period-prediction: ${BUSINESS_LOGIC_PREDICTION_BALANCE_PERIOD_PREDICTION:60}
       thresh-hold: ${BUSINESS_LOGIC_PREDICTION_BALANCE_THRESH_HOLD:100000000}
   external-service:
     balance-service:

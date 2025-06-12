@@ -3,14 +3,13 @@ package ru.egartech.balancepredictionservice.mapper;
 import org.mapstruct.Mapper;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
+import ru.egartech.balancepredictionservice.exception.BusinessException;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -24,15 +23,30 @@ public interface FileMapper {
     default List<String> mapCalendarDtoListToStringCsvList(List<ProductionCalendarDto> productionCalendarDtoList,
                                                            LocalDateTime startPredictionInterval,
                                                            int step,
-                                                           int offsetHours) {
+                                                           int periodPrediction) {
+        if (periodPrediction * 60 < step) {
+            throw new BusinessException("Период прогнозирования не может быть меньше шага метрик и шага прогноза");
+        }
+
         LocalDateTime iterator = startPredictionInterval;
-        LocalDate endDate = productionCalendarDtoList.stream()
-                .max(Comparator.comparing(ProductionCalendarDto::getDate))
-                .orElseThrow()
-                .getDate();
-        LocalTime endTime = iterator.toLocalTime().plusHours(offsetHours);
-//        LocalTime endTime = LocalTime.of(19, 0);
-        LocalDateTime endDateTime = LocalDateTime.of(endDate, endTime);
+        if (productionCalendarDtoList.isEmpty()) {
+            throw new BusinessException("Производственный календарь на период предсказаний пустой");
+        }
+
+        LocalDateTime endDateTime = startPredictionInterval.plusMinutes(periodPrediction);
+        LocalDateTime tomorrow = LocalDateTime.of(startPredictionInterval.toLocalDate(), LocalTime.of(0, 0, 0));
+
+        if (productionCalendarDtoList.size() > 2 && endDateTime.isAfter(tomorrow)) {
+            int days = productionCalendarDtoList.size() - 2;
+            periodPrediction = periodPrediction + (days * 24 * 60);
+            endDateTime = startPredictionInterval.plusMinutes(periodPrediction);
+        }
+//        LocalDate endDate = productionCalendarDtoList.stream()
+//                .max(Comparator.comparing(ProductionCalendarDto::getDate))
+//                .orElseThrow()
+//                .getDate();
+//        LocalTime endTime = iterator.toLocalTime().plusHours(offsetHours);
+//        LocalDateTime endDateTime = LocalDateTime.of(endDate, endTime);
         List<String> resultList = new ArrayList<>();
         while (iterator.isBefore(endDateTime)) {
             for (ProductionCalendarDto productionCalendarDto : productionCalendarDtoList) {

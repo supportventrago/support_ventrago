@@ -36,8 +36,8 @@ public class FileServiceImpl implements FileService {
 
     @Value("${application.external-service.balance-service.step-for-selection}")
     private int step;
-    @Value("${application.business-logic.prediction-balance.offset-hours}")
-    private int offsetHours;
+    @Value("${application.business-logic.prediction-balance.period-prediction}")
+    private int periodPrediction;
 
     private final FileMapper fileMapper;
 
@@ -51,7 +51,7 @@ public class FileServiceImpl implements FileService {
     public String writeToCsvFilePredictionCalendarList(List<ProductionCalendarDto> calendarList,
                                                        LocalDateTime startPredictionInterval) {
         log.info("Начат процесс сохранения списка коэффициентов прогноза");
-        List<String> stringList = fileMapper.mapCalendarDtoListToStringCsvList(calendarList, startPredictionInterval, step, offsetHours);
+        List<String> stringList = fileMapper.mapCalendarDtoListToStringCsvList(calendarList, startPredictionInterval, step, periodPrediction);
         return printToCsv(CALENDAR_FILE_NAME, CALENDAR_TITLE, stringList);
     }
 
