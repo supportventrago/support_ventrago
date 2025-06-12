@@ -16,9 +16,19 @@ public class NotificationMapperTest {
     private NotificationMapperImpl notificationMapper;
 
     @Test
-    void mapListStringToPredictionDto_happyPath() {
-        long num = 1256;
+    void mapListStringToPredictionDto_happyPath1() {
+        long num = 1249;
         long excpectedNum = num / 100;
+
+        BigDecimal actual = notificationMapper.mapLongToBigDecimal(num);
+
+        assertEquals(excpectedNum, actual.longValue());
+    }
+
+    @Test
+    void mapListStringToPredictionDto_happyPath2() {
+        long num = 1250;
+        long excpectedNum = (num / 100) + 1;
 
         BigDecimal actual = notificationMapper.mapLongToBigDecimal(num);
 

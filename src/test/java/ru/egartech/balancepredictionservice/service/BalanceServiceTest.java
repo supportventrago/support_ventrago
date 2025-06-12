@@ -57,11 +57,11 @@ public class BalanceServiceTest {
         final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         logger.setLevel(Level.DEBUG);
 
-        int countMonths = 3;
+        int countDays = 30;
         int step = 3600;
         int startPageIndex = 1;
         int sizePage = 50;
-        ReflectionTestUtils.setField(balanceService, "countMonths", countMonths);
+        ReflectionTestUtils.setField(balanceService, "countDays", countDays);
         ReflectionTestUtils.setField(balanceService, "step", step);
         ReflectionTestUtils.setField(balanceService, "startPageIndex", startPageIndex);
         ReflectionTestUtils.setField(balanceService, "sizePage", sizePage);

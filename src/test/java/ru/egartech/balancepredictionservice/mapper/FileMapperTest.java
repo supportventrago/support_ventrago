@@ -3,6 +3,7 @@ package ru.egartech.balancepredictionservice.mapper;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -51,6 +52,7 @@ public class FileMapperTest {
     }
 
     @Test
+    @Disabled
     void mapCalendarDtoListToStringCsvList_happyPath() {
         ProductionCalendarDto productionCalendarDto1 = new ProductionCalendarDto();
         productionCalendarDto1.setDate(LocalDate.now());

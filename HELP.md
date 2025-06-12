@@ -14,13 +14,13 @@
 * DB_PASSWORD пароль для подключения базы данных, default: -
 
 
-* BUSINESS_LOGIC_PREDICTION_BALANCE_OFFSET_HOURS - дополнительное время прогнозирования баланса счета для компенсации задержки проведения платежа в бухгалтерии и банке, в часах, default: 2 (2 часа)
+* BUSINESS_LOGIC_PREDICTION_BALANCE_PERIOD_PREDICTION - полный интервал прогноза, в минутах, default: 60 (60 минут)
 * BUSINESS_LOGIC_PREDICTION_BALANCE_THRESH_HOLD минимальный остаток на счете, прогноз будет стремиться оставлять данное значение баланса с учетом пополнения и прогнозных списаний к концу периода прогнозирования, в копейках, default: 100000000 (1 млн рублей)
 
 
 * BALANCE_SERVICE_BASE_URL корневой путь к сервису балансов, default: -
 * BALANCE_SERVICE_GET_BALANCE_RANGE_PATH путь к сервису балансов для получения диапазона балансов, default: /api/v1/balance-range
-* BALANCE_SERVICE_COUNT_MONTHS_FOR_SELECTION период за который необходимо получить статистику баланса (в месяцах), default: 3
+* BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION период за который необходимо получить статистику баланса (в днях), default: 30
 * BALANCE_SERVICE_STEP_FOR_SELECTION интервал времени между соседними элементами в статистике баланса (в секундах), default: 3600
 * BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX индекс страницы пагинации, default: 1
 * BALANCE_SERVICE_PAGINATION_SIZE_PAGE кол-во элементов на странице пагинации, default: 50

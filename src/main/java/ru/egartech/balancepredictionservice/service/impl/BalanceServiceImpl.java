@@ -35,8 +35,8 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 public class BalanceServiceImpl implements BalanceService {
 
-    @Value("${application.external-service.balance-service.count-months-for-selection}")
-    private int countMonths;
+    @Value("${application.external-service.balance-service.count-days-for-selection}")
+    private int countDays;
     @Value("${application.external-service.balance-service.step-for-selection}")
     private int step;
     @Value("${application.external-service.balance-service.pagination.start-page-index}")
@@ -53,8 +53,8 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
-        LocalDate end = LocalDate.now();
-        LocalDate start = end.minusMonths(countMonths);
+        LocalDate end = LocalDateTime.now().minusSeconds(step).toLocalDate();
+        LocalDate start = end.minusDays(countDays);
         BalanceDataResponseModel balanceDataResponseModel =
                 balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, startPageIndex, sizePage);
         List<BalanceMetricDto> balanceDtos =
@@ -161,6 +161,8 @@ public class BalanceServiceImpl implements BalanceService {
     @Override
     public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict) {
         BalanceDto balance = new BalanceDto();
+        balance.setBalanceProvider(balanceProvider);
+        balance.setPrecisionPercentage(80);
         long sumDownBalance = predict.getLastMetricValue() - predict.getLastPredictionValue();
         balance.setCurrentBalance(currentBalance);
         balance.setPredictionBalance(currentBalance - sumDownBalance);
