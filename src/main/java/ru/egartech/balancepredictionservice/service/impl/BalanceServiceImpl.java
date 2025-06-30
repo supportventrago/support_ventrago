@@ -15,6 +15,7 @@ import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.utils.NumberPredictor;
@@ -70,6 +71,28 @@ public class BalanceServiceImpl implements BalanceService {
         }
         log.debug("Окончание работы метода getBalanceMetricsFromExternalService() сервиса MetricsServiceImpl");
         return balanceDtos;
+    }
+
+    @Override
+    public List<BalanceMetricDto> getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");
+        LocalDate end = LocalDateTime.now().minusSeconds(step).toLocalDate();
+        LocalDate start = end.minusDays(countDays);
+        WriteOffDataResponseModel writeOffDataResponseModel =
+                balanceServiceClient.getWriteOffRange(balanceProvider, start, end, step, startPageIndex, sizePage);
+        List<BalanceMetricDto> writeOffDtos =
+                new ArrayList<>(balanceMapper.mapModelListToDtoList(writeOffDataResponseModel.getWriteOffList()));
+        int totalPages = writeOffDataResponseModel.getPagination().getTotalPages();
+        if (totalPages > 1) {
+            for (int i = 2; i <= totalPages; i++) {
+                int currentSizePage = writeOffDataResponseModel.getPagination().getSizePage();
+                BalanceDataResponseModel secondBalanceDataResponseModel =
+                        balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, i, currentSizePage);
+                writeOffDtos.addAll(balanceMapper.mapModelListToDtoList(secondBalanceDataResponseModel.getBalanceList()));
+            }
+        }
+        log.debug("Окончание работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");
+        return writeOffDtos;
     }
 
     @Override

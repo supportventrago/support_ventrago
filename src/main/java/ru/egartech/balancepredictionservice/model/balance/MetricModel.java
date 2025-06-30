@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 @Data
-public class BalanceModel {
+public class MetricModel {
   private OffsetDateTime time;
   private BigDecimal value;
 }

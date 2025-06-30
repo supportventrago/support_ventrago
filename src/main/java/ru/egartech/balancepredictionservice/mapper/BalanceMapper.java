@@ -9,7 +9,7 @@ import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
-import ru.egartech.balancepredictionservice.model.balance.BalanceModel;
+import ru.egartech.balancepredictionservice.model.balance.MetricModel;
 
 import java.util.List;
 import java.util.Map;
@@ -34,12 +34,12 @@ public interface BalanceMapper {
     String REGEX = "=";
     String NEW_LINE_SYMBOL = "\n";
 
-    List<BalanceMetricDto> mapModelListToDtoList(List<BalanceModel> balanceModels);
+    List<BalanceMetricDto> mapModelListToDtoList(List<MetricModel> balanceModels);
 
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "time", source = "time")
     @Mapping(target = "value", source = "value")
-    BalanceMetricDto mapModelToDto(BalanceModel model);
+    BalanceMetricDto mapModelToDto(MetricModel model);
 
     BalanceDto mapEntityToDto(BalanceEntity entity);
 

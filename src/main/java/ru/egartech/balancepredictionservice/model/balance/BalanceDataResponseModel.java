@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class BalanceDataResponseModel {
-    private List<BalanceModel> balanceList;
+    private List<MetricModel> balanceList;
     private PaginationModel pagination;
 
     public String toString10Elements() {
