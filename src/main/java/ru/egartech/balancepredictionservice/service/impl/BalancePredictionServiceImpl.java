@@ -10,6 +10,8 @@ import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
+import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
+import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.NotificationService;
@@ -33,28 +35,43 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     private final ProductionCalendarService productionCalendarService;
     private final PredictionService predictionService;
     private final NotificationService notificationService;
+    private final BalanceMapper balanceMapper;
 
     @Override
-    public void balancePrediction(BalanceProvider balanceProvider) {
+    public void balancePredictionWithSendNotification(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода balancePredictionWithSendNotification() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        BalanceDto balance = balancePrediction(balanceProvider);
+
+        log.info("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
+        switch (balance.getPredictionStatus()) {
+            case UP_BALANCE -> {
+                log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
+                notificationService.sendNotification(balance);
+                balanceService.saveBalance(balance);
+            }
+            case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
+        }
+        log.debug("Окончание работы метода balancePredictionWithSendNotification() сервиса BalancePredictionService для счета в {}", balanceProvider);
+    }
+
+    @Override
+    public BalanceDto balancePrediction(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
-        log.info("Получение баланса из BalanceService");
-        List<BalanceMetricDto> balanceMetricDtoList = balanceService.getBalanceMetricsFromExternalService(balanceProvider);
+        log.info("Получение списаний со счета из BalanceService");
+        List<BalanceMetricDto> balanceMetricDtoList = balanceService.getWriteOffMetricsFromExternalService(balanceProvider);
 
-        log.info("Сохранение последней метрики баланса как текущего значения счета");
-        long currentBalance = balanceMetricDtoList.getLast().getValue();
+        log.info("Получение текущего баланса счета");
+        long currentBalance = balanceService.getCurrentBalanceFromExternalService(balanceProvider);
 
-        log.info("Исключение пополнений из метрик баланса");
-        balanceService.calculateMetricsWithoutUpBalance(balanceMetricDtoList);
-
-        log.info("Обогащение баланса коэффициентами риска из производственного календаря");
+        log.info("Обогащение метрик коэффициентами риска из производственного календаря");
         LocalDateTime firstTimeMetricBalance = balanceMetricDtoList.stream()
                 .min(Comparator.comparing(BalanceMetricDto::getTime))
-                .orElseThrow(() -> new BusinessException("Не найдена минимальная дата в метриках баланса"))
+                .orElseThrow(() -> new BusinessException("Не найдена минимальная дата в метриках"))
                 .getTime();
         LocalDateTime lastTimeMetricBalance = balanceMetricDtoList.stream()
                 .max(Comparator.comparing(BalanceMetricDto::getTime))
-                .orElseThrow(() -> new BusinessException("Не найдена максимальная дата в метриках баланса"))
+                .orElseThrow(() -> new BusinessException("Не найдена максимальная дата в метриках"))
                 .getTime();
         LocalDate from = firstTimeMetricBalance.toLocalDate();
         LocalDate to = lastTimeMetricBalance.toLocalDate();
@@ -64,7 +81,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                         productionCalendarDto.getDate().equals(balanceMetricDto.getTime().toLocalDate()))
                 .forEach(productionCalendarDto ->
                         balanceMetricDto.setRiskCoefficient(productionCalendarDto.getRiskCoefficient())));
-        log.info("Метрики баланса обогащенные коэффициентами риска {}...", balanceMetricDtoList.stream().limit(10).toList());
+        log.info("Метрики обогащенные коэффициентами риска {}...", balanceMetricDtoList.stream().limit(10).toList());
 
         log.info("Получение временной отметки начала прогнозного периода");
         LocalDateTime startPredictionInterval = lastTimeMetricBalance.plusSeconds(step);
@@ -82,17 +99,16 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Вычисление суммы пополнения");
         BalanceDto balance = balanceService.calculateBalance(balanceProvider, currentBalance, predict);
 
-        log.info("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
-        switch (balance.getPredictionStatus()) {
-            case UP_BALANCE -> {
-                if (balanceService.isBalanceReplenishedOrIsNewBalance(balanceProvider, balanceMetricDtoList)) {
-                    log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
-                    notificationService.sendNotification(balance);
-                    balanceService.saveBalance(balance);
-                }
-            }
-            case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
-        }
         log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        return balance;
+    }
+
+    @Override
+    public BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        BalanceDto balanceDto = balancePrediction(balanceProvider);
+        BalanceResponseModel response = balanceMapper.mapBalanceDtoToBalanceResponseModel(balanceDto);
+        log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        return response;
     }
 }

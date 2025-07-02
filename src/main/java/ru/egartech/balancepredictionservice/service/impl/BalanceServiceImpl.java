@@ -15,6 +15,7 @@ import ru.egartech.balancepredictionservice.entity.BalanceEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+import ru.egartech.balancepredictionservice.model.balance.CurrentBalanceModel;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
@@ -93,6 +94,14 @@ public class BalanceServiceImpl implements BalanceService {
         }
         log.debug("Окончание работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");
         return writeOffDtos;
+    }
+
+    @Override
+    public Long getCurrentBalanceFromExternalService(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода getCurrentBalanceFromExternalService() сервиса MetricsServiceImpl");
+        CurrentBalanceModel currentBalance = balanceServiceClient.getCurrentBalance(balanceProvider);
+        log.debug("Окончание работы метода getCurrentBalanceFromExternalService() сервиса MetricsServiceImpl");
+        return currentBalance.getCurrentBalance();
     }
 
     @Override

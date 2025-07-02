@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.FileException;
+import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.mapper.FileMapper;
 import ru.egartech.balancepredictionservice.service.FileService;
 
@@ -16,6 +17,7 @@ import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Slf4j
 @Service
@@ -40,11 +42,13 @@ public class FileServiceImpl implements FileService {
     private int periodPrediction;
 
     private final FileMapper fileMapper;
+    private final BalanceMapper balanceMapper;
 
     @Override
-    public String writeToCsvFileBalanceList(List<BalanceMetricDto> balanceList) {
+    public String writeToCsvFileBalanceList(List<BalanceMetricDto> writeOffMetricList) {
         log.info("Начат процесс сохранения списка метрик баланса");
-        return printToCsv(BALANCE_FILE_NAME, BALANCE_TITLE, fileMapper.mapBalanceDtoListToStringCsvList(balanceList));
+        List<BalanceMetricDto> metricsWithoutUpBalance = createMetricsWithoutUpBalance(writeOffMetricList);
+        return printToCsv(BALANCE_FILE_NAME, BALANCE_TITLE, fileMapper.mapBalanceDtoListToStringCsvList(metricsWithoutUpBalance));
     }
 
     @Override
@@ -68,5 +72,15 @@ public class FileServiceImpl implements FileService {
         }
         log.info("Данные в файл {} файл успешно сохранены", fullPath);
         return csvFullFileName;
+    }
+
+    public List<BalanceMetricDto> createMetricsWithoutUpBalance(List<BalanceMetricDto> writeOffMetrics) {
+        AtomicLong balance = new AtomicLong(0);
+        return writeOffMetrics.stream()
+                .map(writeOffMetric -> {
+                    balance.set(balance.get() - writeOffMetric.getValue());
+                    return balanceMapper.mapWriteOffMetricToBalanceMetricWithoutUpBalance(writeOffMetric, balance.get());
+                })
+                .toList();
     }
 }

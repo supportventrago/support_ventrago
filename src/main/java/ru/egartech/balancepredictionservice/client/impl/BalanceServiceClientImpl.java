@@ -12,6 +12,7 @@ import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
+import ru.egartech.balancepredictionservice.model.balance.CurrentBalanceModel;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 
 import java.time.LocalDate;
@@ -85,6 +86,27 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
             throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
         }
         log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
+        return response;
+    }
+
+    @Override
+    public CurrentBalanceModel getCurrentBalance(BalanceProvider balanceProvider) {
+        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, writeOffPath);
+        log.info("Параметры запроса balanceProvider={}", balanceProvider);
+        CurrentBalanceModel response = webClient.get()
+                .uri(baseUrl, uriBuilder -> uriBuilder
+                        .path(writeOffPath)
+                        .queryParam("balanceProvider", balanceProvider)
+                        .build())
+                .retrieve()
+                .onStatus(HttpStatusCode::isError,
+                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
+                .bodyToMono(new ParameterizedTypeReference<CurrentBalanceModel>() {})
+                .block();
+        if (Objects.isNull(response)) {
+            throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
+        }
+        log.info("Получен ответ от BalanceService: {}...", response);
         return response;
     }
 }
