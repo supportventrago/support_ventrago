@@ -18,7 +18,7 @@ public class PredictionBalanceController {
     private final BalancePredictionService balancePredictionService;
 
     @GetMapping("/prediction-balance")
-    public ResponseEntity<BalanceResponseModel> predictBalance(@RequestParam(name = "balance-provider") BalanceProvider balanceProvider) {
+    public ResponseEntity<BalanceResponseModel> predictBalance(@RequestParam(name = "balanceProvider") BalanceProvider balanceProvider) {
         return ResponseEntity.ok(balancePredictionService.balancePredictionWeb(balanceProvider));
     }
 
