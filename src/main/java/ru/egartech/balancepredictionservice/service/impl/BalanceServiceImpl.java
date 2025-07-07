@@ -82,14 +82,14 @@ public class BalanceServiceImpl implements BalanceService {
         WriteOffDataResponseModel writeOffDataResponseModel =
                 balanceServiceClient.getWriteOffRange(balanceProvider, start, end, step, startPageIndex, sizePage);
         List<BalanceMetricDto> writeOffDtos =
-                new ArrayList<>(balanceMapper.mapModelListToDtoList(writeOffDataResponseModel.getWriteOffList()));
+                new ArrayList<>(balanceMapper.mapModelListToDtoList(writeOffDataResponseModel.getMetricList()));
         int totalPages = writeOffDataResponseModel.getPagination().getTotalPages();
         if (totalPages > 1) {
             for (int i = 2; i <= totalPages; i++) {
                 int currentSizePage = writeOffDataResponseModel.getPagination().getSizePage();
-                BalanceDataResponseModel secondBalanceDataResponseModel =
-                        balanceServiceClient.getBalanceRange(balanceProvider, start, end, step, i, currentSizePage);
-                writeOffDtos.addAll(balanceMapper.mapModelListToDtoList(secondBalanceDataResponseModel.getBalanceList()));
+                WriteOffDataResponseModel secondWriteOffDataResponseModel =
+                        balanceServiceClient.getWriteOffRange(balanceProvider, start, end, step, i, currentSizePage);
+                writeOffDtos.addAll(balanceMapper.mapModelListToDtoList(secondWriteOffDataResponseModel.getMetricList()));
             }
         }
         log.debug("Окончание работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");

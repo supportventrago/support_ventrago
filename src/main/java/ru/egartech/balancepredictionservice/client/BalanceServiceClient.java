@@ -21,5 +21,6 @@ public interface BalanceServiceClient {
                                                int step,
                                                int pageIndex,
                                                int sizePage);
+
     CurrentBalanceModel getCurrentBalance(BalanceProvider balanceProvider);
 }

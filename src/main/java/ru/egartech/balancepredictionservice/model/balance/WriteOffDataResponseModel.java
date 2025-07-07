@@ -7,12 +7,12 @@ import java.util.List;
 
 @Data
 public class WriteOffDataResponseModel {
-    private List<MetricModel> writeOffList;
+    private List<MetricModel> metricList;
     private PaginationModel pagination;
 
     public String toString10Elements() {
         return "BalanceDataResponseModel{" +
-                "balanceList=" + writeOffList.stream().limit(10).toList() +
+                "balanceList=" + metricList.stream().limit(10).toList() +
                 ", pagination=" + pagination +
                 '}';
     }

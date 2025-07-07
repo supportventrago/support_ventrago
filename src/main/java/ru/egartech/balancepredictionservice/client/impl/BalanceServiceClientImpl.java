@@ -27,8 +27,10 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
     private String baseUrl;
     @Value("${application.external-service.balance-service.get-balance-range}")
     private String balancePath;
-    @Value("${application.external-service.balance-service.get-balance-range}")
+    @Value("${application.external-service.balance-service.get-write-off-range}")
     private String writeOffPath;
+    @Value("${application.external-service.balance-service.get-current-balance}")
+    private String currentBalancePath;
 
     private final WebClient webClient;
 
@@ -82,7 +84,7 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
                 .bodyToMono(new ParameterizedTypeReference<WriteOffDataResponseModel>() {})
                 .block();
-        if (Objects.isNull(response) || response.getWriteOffList().isEmpty()) {
+        if (Objects.isNull(response) || response.getMetricList().isEmpty()) {
             throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
         }
         log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
@@ -91,11 +93,11 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
 
     @Override
     public CurrentBalanceModel getCurrentBalance(BalanceProvider balanceProvider) {
-        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, writeOffPath);
+        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, currentBalancePath);
         log.info("Параметры запроса balanceProvider={}", balanceProvider);
         CurrentBalanceModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
-                        .path(writeOffPath)
+                        .path(currentBalancePath)
                         .queryParam("balanceProvider", balanceProvider)
                         .build())
                 .retrieve()
