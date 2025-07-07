@@ -41,6 +41,7 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
     public List<ProductionCalendarDto> getCalendarBetweenDate(LocalDate from, LocalDate to) {
         log.debug("Начало работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl");
         List<ProductionCalendarEntity> productionCalendarEntities = productionCalendarRepository.findAllByDateIsBetween(from, to);
+        setRiskCoefficient(productionCalendarEntities);
         List<ProductionCalendarDto> productionCalendarDtos = productionCalendarMapper.mapListEntityToListDto(productionCalendarEntities);
         log.debug("Окончание работы метода getCalendarBetweenDate() сервиса ProductionCalendarServiceImpl");
         return productionCalendarDtos;
@@ -118,7 +119,6 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
                     productionCalendarEntity.setType(type);
                     return productionCalendarEntity;
                 }).toList();
-        setRiskCoefficient(productionCalendarEntities);
         productionCalendarRepository.saveAll(productionCalendarEntities);
         log.debug("Окончание работы метода fillCalendarFromYear() сервиса ProductionCalendarServiceImpl");
     }
