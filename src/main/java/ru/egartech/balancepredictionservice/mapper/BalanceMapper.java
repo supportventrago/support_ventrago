@@ -18,19 +18,11 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring", uses = { DateTimeMapper.class })
 public interface BalanceMapper {
 
-    String OUTPUT_CURRENT_BALANCE = "outputCurrentBalance";
-    String OUTPUT_PREDICTION_BALANCE = "outputPredictionBalance";
-    String OUTPUT_DELTA = "outputDelta";
-    String OUTPUT_COUNT_HOURS_PREDICTION = "outputCountHoursPrediction";
-    String OUTPUT_STATUS = "outputStatus";
-    String OUTPUT_PRECISION = "outputPrecision";
+    String LAST_PREDICTION_VALUE = "lastMetricValue";
+    String LAST_METRIC_VALUE = "lastPredictionValue";
     List<String> searchKeys = List.of(
-            OUTPUT_CURRENT_BALANCE,
-            OUTPUT_PREDICTION_BALANCE,
-            OUTPUT_DELTA,
-            OUTPUT_COUNT_HOURS_PREDICTION,
-            OUTPUT_STATUS,
-            OUTPUT_PRECISION);
+            LAST_PREDICTION_VALUE,
+            LAST_METRIC_VALUE);
     String REGEX = "=";
     String NEW_LINE_SYMBOL = "\n";
 
@@ -60,8 +52,8 @@ public interface BalanceMapper {
             throw new ExternalCommandException("python скрипт отработал некорректно. Логи скрипта:\n" + rowDataString);
         }
         PredictDto predict = new PredictDto();
-        predict.setLastMetricValue(Long.parseLong(keyValueMap.get(OUTPUT_CURRENT_BALANCE)));
-        predict.setLastPredictionValue(Long.parseLong(keyValueMap.get(OUTPUT_PREDICTION_BALANCE)));
+        predict.setLastMetricValue(Long.parseLong(keyValueMap.get(LAST_METRIC_VALUE)));
+        predict.setLastPredictionValue(Long.parseLong(keyValueMap.get(LAST_PREDICTION_VALUE)));
         return predict;
     }
 
