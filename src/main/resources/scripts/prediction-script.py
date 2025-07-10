@@ -213,41 +213,41 @@ if spending_hourly.std() > 1e-8 and len(spending_hourly.unique()) > 1:
         print("Пропускаем тест стационарности")
 
 # разделяем на train/test
-split = int(len(spending_hourly) * 0.8)
-train, test = spending_hourly[:split], spending_hourly[split:]
-train_exog = np.column_stack([agg_data[col][:split].values for col in agg_fields[1:]])
-test_exog = np.column_stack([agg_data[col][split:].values for col in agg_fields[1:]])
+# split = int(len(spending_hourly) * 0.8)
+# train, test = spending_hourly[:split], spending_hourly[split:]
+# train_exog = np.column_stack([agg_data[col][:split].values for col in agg_fields[1:]])
+# test_exog = np.column_stack([agg_data[col][split:].values for col in agg_fields[1:]])
 
 # ИСПРАВЛЕНО: используем динамическую сезонность
-if USE_AUTO_ARIMA:
-    auto = auto_arima(train, exogenous=train_exog, seasonal=True,
-                      m=seasonal_periods,  # Используем вычисленную сезонность
-                      suppress_warnings=True, max_p=2, max_q=2, max_P=1, max_Q=1,
-                      max_order=6, information_criterion='bic')
-    ORDER, SEASONAL_ORDER = auto.order, auto.seasonal_order
-    print(f"Оптимальные параметры: ARIMA{ORDER} x {SEASONAL_ORDER}")
-else:
-    # Обновляем сезонность для ручных параметров
-    SEASONAL_ORDER = (1, 0, 0, seasonal_periods)
+# if USE_AUTO_ARIMA:
+#     auto = auto_arima(train, exogenous=train_exog, seasonal=True,
+#                       m=seasonal_periods,  # Используем вычисленную сезонность
+#                       suppress_warnings=True, max_p=2, max_q=2, max_P=1, max_Q=1,
+#                       max_order=6, information_criterion='bic')
+#     ORDER, SEASONAL_ORDER = auto.order, auto.seasonal_order
+#     print(f"Оптимальные параметры: ARIMA{ORDER} x {SEASONAL_ORDER}")
+# else:
+#     # Обновляем сезонность для ручных параметров
+#     SEASONAL_ORDER = (1, 0, 0, seasonal_periods)
 
 # обучение модели
-model = sm.tsa.statespace.SARIMAX(train, exog=train_exog, order=ORDER,
-                                  seasonal_order=SEASONAL_ORDER,
-                                  enforce_stationarity=False, enforce_invertibility=False)
-results = model.fit()
-print("SARIMA модель обучена")
+# model = sm.tsa.statespace.SARIMAX(train, exog=train_exog, order=ORDER,
+#                                   seasonal_order=SEASONAL_ORDER,
+#                                   enforce_stationarity=False, enforce_invertibility=False)
+# results = model.fit()
+# print("SARIMA модель обучена")
 
 # тестовая точность
-pred = results.get_forecast(len(test), exog=test_exog).predicted_mean
-if diff_was_applied:
-    pred = pred.cumsum() + train.iloc[-1]
-pred = pred.clip(lower=0)
-test_pos = test.clip(lower=0)
-if test_pos.max() == 0:
-    precision = 0
-else:
-    precision = 100 - np.mean(np.abs((pred - test_pos) / (test_pos + test_pos.mean() * 0.1))) * 100
-precision = max(0, min(95, precision))
+# pred = results.get_forecast(len(test), exog=test_exog).predicted_mean
+# if diff_was_applied:
+#     pred = pred.cumsum() + train.iloc[-1]
+# pred = pred.clip(lower=0)
+# test_pos = test.clip(lower=0)
+# if test_pos.max() == 0:
+#     precision = 0
+# else:
+#     precision = 100 - np.mean(np.abs((pred - test_pos) / (test_pos + test_pos.mean() * 0.1))) * 100
+# precision = max(0, min(95, precision))
 
 # финальное обучение на всех данных
 full_series = (agg_data["Spending"] if not diff_was_applied else agg_data["Spending"].diff().dropna())
@@ -305,17 +305,10 @@ pred_balance = int(current_balance - total_spend)
 status = classify_forecast(current_balance, delta)
 
 # Вывод outputXXX
-print(f"outputCurrentBalance={int(current_balance)}")
-print(f"outputPredictionBalance={pred_balance}")
-print(f"outputTotalPredictedSpending={total_spend}")
-print(f"outputDelta={int(delta)}")
-print(f"outputDeltaReplenishment={int(delta)}")
-print(f"outputDeltaTreshHold={int(delta)}")
-print(f"outputCountHoursPrediction={forecast_hours}")
-print(f"outputStatus={status}")
-print(f"outputPrecision={int(precision)}")
+print(f"lastMetricValue={int(current_balance)}")
+print(f"lastPredictionValue={pred_balance}")
 
 # === Очистка CSV-файлов ===
-for filename in glob.glob("*.csv"):
-    os.remove(filename)
-print("Промежуточные .csv файлы успешно удалены")
+# for filename in glob.glob("*.csv"):
+#     os.remove(filename)
+# print("Промежуточные .csv файлы успешно удалены")

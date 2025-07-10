@@ -21,6 +21,22 @@ public interface BalanceService {
     List<BalanceMetricDto> getBalanceMetricsFromExternalService(BalanceProvider balanceProvider);
 
     /**
+     * Метод получения статистики списаний со счета (метрик списаний со счета) из внешнего сервиса
+     *
+     * @param balanceProvider енам счета для прогнозирования баланса
+     * @return список метрик списаний
+     */
+    List<BalanceMetricDto> getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider);
+
+    /**
+     * Метод получения текущего состояния баланса счета
+     *
+     * @param balanceProvider енам счета для получения текущего состояния баланса
+     * @return сумма на счете в копейках
+     */
+    Long getCurrentBalanceFromExternalService(BalanceProvider balanceProvider);
+
+    /**
      * Метод получения последнего сохраненного прогноза баланса по счету из БД
      * @param balanceProvider енам счета для получения последнего прогноза баланса из БД
      * @return объект прогноза баланса

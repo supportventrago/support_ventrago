@@ -43,12 +43,6 @@ public interface FileMapper {
             periodPrediction = periodPrediction + (days * 24 * 60);
             endDateTime = startPredictionInterval.plusMinutes(periodPrediction);
         }
-//        LocalDate endDate = productionCalendarDtoList.stream()
-//                .max(Comparator.comparing(ProductionCalendarDto::getDate))
-//                .orElseThrow()
-//                .getDate();
-//        LocalTime endTime = iterator.toLocalTime().plusHours(offsetHours);
-//        LocalDateTime endDateTime = LocalDateTime.of(endDate, endTime);
         List<String> resultList = new ArrayList<>();
         while (iterator.isBefore(endDateTime)) {
             for (ProductionCalendarDto productionCalendarDto : productionCalendarDtoList) {

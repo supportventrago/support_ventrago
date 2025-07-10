@@ -12,14 +12,14 @@ info:
   version: 0.0.1
 
 paths:
-  /api/v1/balance-range:
+  /api/v1/write-off-range:
     get:
       tags:
-        - balance-range
+        - write-off-range
       operationId: getBalanceRange
       parameters:
         - name: balanceProvider
-          description: источник получения баланса (в каком банке находится счет)
+          description: источник получения списаний баланса (в каком банке находится счет)
           in: query
           required: true
           schema:
@@ -28,21 +28,21 @@ paths:
               - ALFA_BANK
               - NANDUQ_BANK
         - name: start
-          description: Дата и время начала (включительно) интервала времени выборки баланса
+          description: Дата и время начала (включительно) интервала времени выборки списаний баланса
           in: query
           required: true
           schema:
             type: string
             format: date
         - name: end
-          description: Дата окончания (включительно) интервала времени выборки баланса
+          description: Дата окончания (включительно) интервала времени выборки списаний баланса
           in: query
           required: true
           schema:
             type: string
             format: date
         - name: step
-          description: Шаг выборки баланса (в секундах)
+          description: Шаг выборки списаний баланса (в секундах)
           in: query
           required: true
           schema:
@@ -70,18 +70,62 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Data"
+                $ref: "#/components/schemas/WriteOffRangeData"
+
+  /api/v1/current-balance:
+    get:
+      tags:
+        - current-balance
+      operationId: getCurrentBalance
+      parameters:
+        - name: balanceProvider
+          description: источник получения списаний баланса (в каком банке находится счет)
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - ALFA_BANK
+              - NANDUQ_BANK
+      responses:
+        200:
+          description: OK
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CurrentBalance"
 
 components:
   schemas:
-    Data:
+    CurrentBalance:
+      type: object
+      description: Объект текущего баланса
+      properties:
+        currentBalance:
+          description: Состояние баланса (Сумма на балансе) в копейках
+          type: integer
+          example: 100000000
+        time:
+          description: Дата и время актуального состояния баланса в формате "2018-03-20T09:12:28+03:00"
+          type: string
+          format: date-time
+          example: 2018-03-20T09:12:28+03:00
+        balanceProvider:
+          description: Источник получения состояния баланса (в каком банке находится счет)
+          example: ALFA_BANK
+          type: string
+          enum:
+            - ALFA_BANK
+            - NANDUQ_BANK
+
+    WriteOffRangeData:
       type: object
       properties:
-        balanceList:
+        metricList:
           type: array
-          description: Массив балансов
+          description: Массив метрик
           items:
-            $ref: '#/components/schemas/Balance'
+            $ref: '#/components/schemas/Metric'
         pagination:
           $ref: '#/components/schemas/Pagination'
 
@@ -102,17 +146,17 @@ components:
           type: integer
           example: 50
 
-    Balance:
+    Metric:
       type: object
-      description: Объект баланса
+      description: Объект метрики
       properties:
         time:
-          description: Дата и время баланса в формате "2018-03-20T09:12:28Z"
+          description: Дата и время окончания интервала суммы списаний баланса в формате "2018-03-20T09:12:28+03:00"
           type: string
           format: date-time
-          example: 2018-03-20T09:12:28Z
+          example: 2018-03-20T09:12:28+03:00
         value:
-          description: Сумма на балансе в копейках
+          description: Общая сумма списаний с баланса в копейках за период от time - step (не включительно) до time (включительно)
           type: number
           format: int64
           example: 100000000

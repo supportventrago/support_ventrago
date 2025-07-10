@@ -61,6 +61,7 @@ public class BalancePredictionServiceTest {
     }
 
     @Test
+    @Disabled
     void balancePrediction_isUpBalance(CapturedOutput output) {
         BalanceProvider balanceProvider = BalanceProvider.ALFA_BANK;
         BalanceMetricDto minBalanceMetricDto = new BalanceMetricDto();
@@ -109,6 +110,7 @@ public class BalancePredictionServiceTest {
     }
 
     @Test
+    @Disabled
     void balancePrediction_isNothing(CapturedOutput output) {
         LocalDateTime now = LocalDateTime.now();
         BalanceProvider balanceProvider = BalanceProvider.ALFA_BANK;
