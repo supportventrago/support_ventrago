@@ -32,7 +32,7 @@ public interface BalanceService {
      * Метод получения текущего состояния баланса счета
      *
      * @param balanceProvider енам счета для получения текущего состояния баланса
-     * @return сумма на счете
+     * @return сумма на счете в копейках
      */
     Long getCurrentBalanceFromExternalService(BalanceProvider balanceProvider);
 

@@ -102,9 +102,9 @@ components:
       description: Объект текущего баланса
       properties:
         currentBalance:
-          description: Состояние баланса (Сумма на балансе)
+          description: Состояние баланса (Сумма на балансе) в копейках
           type: integer
-          example: 1000000
+          example: 100000000
         time:
           description: Дата и время актуального состояния баланса в формате "2018-03-20T09:12:28+03:00"
           type: string
