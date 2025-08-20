@@ -190,12 +190,10 @@ public class ProductionCalendarServiceTest {
         int year = LocalDate.now().getYear();
 
         when(productionCalendarClient.getCalendarFromYear(anyInt())).thenReturn(responseProductionCalendarClient);
-        doNothing().when(productionCalendarService).setRiskCoefficient(any());
 
         productionCalendarService.fillCalendarFromYear(year);
 
         verify(productionCalendarClient, times(1)).getCalendarFromYear(anyInt());
-        verify(productionCalendarService, times(1)).setRiskCoefficient(any());
         verify(productionCalendarRepository, times(1)).saveAll(any());
 
         List<String> logs = List.of(

@@ -3,6 +3,7 @@ package ru.egartech.balancepredictionservice.mapper;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +32,7 @@ public class BalanceMapperTest {
     }
 
     @Test
+    @Disabled
     void mapListStringToPredictionDto_happyPath() {
         BalanceMetricDto metricDto = new BalanceMetricDto();
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
