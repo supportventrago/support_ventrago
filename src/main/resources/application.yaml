@@ -51,9 +51,9 @@ application:
       pagination:
         start-page-index: ${BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX:1}
         size-page: ${BALANCE_SERVICE_PAGINATION_SIZE_PAGE:50}
-    notification-service:
-      base-url: ${NOTIFICATION_SERVICE_BASE_URL}
-      send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
+    bank-integration-service:
+      base-url: ${BANK_INTEGRATION_SERVICE_BASE_URL}
+      send-account-replenishment-path: ${BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH:/api/v1/send-account-replenishment}
     production-calendar:
       base-url: ${PRODUCTION_CALENDAR_BASE_URL:https://isdayoff.ru}
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}

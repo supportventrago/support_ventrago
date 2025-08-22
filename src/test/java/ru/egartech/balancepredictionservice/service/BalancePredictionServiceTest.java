@@ -45,8 +45,6 @@ public class BalancePredictionServiceTest {
     private ProductionCalendarService productionCalendarService;
     @Mock
     private PredictionService predictionService;
-    @Mock
-    private NotificationService notificationService;
 
     @InjectMocks
     private BalancePredictionServiceImpl balancePredictionService;
@@ -93,7 +91,6 @@ public class BalancePredictionServiceTest {
         verify(predictionService, times(1)).createPrediction(anyList(), anyList(), any());
         verify(balanceService, times(1)).calculateBalance(any(), anyLong(), any());
         verify(balanceService, times(1)).isBalanceReplenishedOrIsNewBalance(any(), anyList());
-        verify(notificationService, times(1)).sendNotification(any());
         verify(balanceService, times(1)).saveBalance(any());
 
         List<String> logs = List.of(

@@ -14,7 +14,7 @@ import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
-import ru.egartech.balancepredictionservice.service.NotificationService;
+import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
@@ -34,27 +34,27 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     private final BalanceService balanceService;
     private final ProductionCalendarService productionCalendarService;
     private final PredictionService predictionService;
-    private final NotificationService notificationService;
+    private final BankIntegrationService bankIntegrationService;
     private final BalanceMapper balanceMapper;
 
     @Override
-    public void balancePredictionWithSendNotification(BalanceProvider balanceProvider) {
-        log.debug("Начало работы метода balancePredictionWithSendNotification() сервиса BalancePredictionService для счета в {}", balanceProvider);
+    public void balancePredictionWithSendAccountReplenishment(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
         BalanceDto balance = balancePrediction(balanceProvider);
-
-        log.info("Отправка уведомлений (сервис уведомлений) о необходимости пополнить баланс");
-        switch (balance.getPredictionStatus()) {
-            case UP_BALANCE -> {
-                log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
-                notificationService.sendNotification(balance);
-                balanceService.saveBalance(balance);
-            }
-            case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
-        }
-        log.debug("Окончание работы метода balancePredictionWithSendNotification() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        sendReplenishment(balance);
+        log.debug("Окончание работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
     }
 
     @Override
+    public BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        BalanceDto balanceDto = balancePrediction(balanceProvider);
+        sendReplenishment(balanceDto);
+        BalanceResponseModel response = balanceMapper.mapBalanceDtoToBalanceResponseModel(balanceDto);
+        log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        return response;
+    }
+
     public BalanceDto balancePrediction(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
@@ -103,12 +103,17 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         return balance;
     }
 
-    @Override
-    public BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider) {
-        log.debug("Начало работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        BalanceDto balanceDto = balancePrediction(balanceProvider);
-        BalanceResponseModel response = balanceMapper.mapBalanceDtoToBalanceResponseModel(balanceDto);
-        log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        return response;
+    public void sendReplenishment(BalanceDto balance) {
+        log.debug("Начало работы метода sendReplenishment() сервиса BalancePredictionService");
+        log.info("Отправка пополнения счета через интеграцию с банком");
+        switch (balance.getPredictionStatus()) {
+            case UP_BALANCE -> {
+                log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
+                bankIntegrationService.sendAccountReplenishment(balance);
+                balanceService.saveBalance(balance);
+            }
+            case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
+        }
+        log.debug("Окончание работы метода sendReplenishment() сервиса BalancePredictionService");
     }
 }

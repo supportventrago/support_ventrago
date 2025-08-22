@@ -23,7 +23,7 @@ public class SchedulerService {
             lockAtMostFor = "${application.scheduler.alfa.lock-at-most-for}")
     public void checkBalanceAlfaJob() {
         log.info("Джоба проверки баланса в Альфа-Банке стартонула");
-        balancePredictionService.balancePredictionWithSendNotification(BalanceProvider.ALFA_BANK);
+        balancePredictionService.balancePredictionWithSendAccountReplenishment(BalanceProvider.ALFA_BANK);
         log.info("Джоба проверки баланса в Альфа-Банке закончила работу");
     }
 
@@ -33,7 +33,7 @@ public class SchedulerService {
             lockAtMostFor = "${application.scheduler.nanduq.lock-at-most-for}")
     public void checkBalanceNanduqJob() {
         log.info("Джоба проверки баланса в NanduQ-Банке стартонула");
-        balancePredictionService.balancePredictionWithSendNotification(BalanceProvider.NANDUQ_BANK);
+        balancePredictionService.balancePredictionWithSendAccountReplenishment(BalanceProvider.NANDUQ_BANK);
         log.info("Джоба проверки баланса в NanduQ-Банке закончила работу");
     }
 

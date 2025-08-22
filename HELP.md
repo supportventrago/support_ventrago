@@ -28,8 +28,8 @@
 * BALANCE_SERVICE_PAGINATION_SIZE_PAGE кол-во элементов на странице пагинации, default: 50
 
 
-* NOTIFICATION_SERVICE_BASE_URL корневой путь к сервису уведомлений, default: -
-* NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH путь к сервису уведомлений для отправки уведомления о нехватке средств на балансе, default: /api/v1/notification-about-balance
+* BANK_INTEGRATION_SERVICE_BASE_URL корневой путь к сервису пополнения счета в банке, default: -
+* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/send-account-replenishment
 
 
 * PRODUCTION_CALENDAR_BASE_URL корневой путь к внешнему сервису производственного календаря, default: https://isdayoff.ru
