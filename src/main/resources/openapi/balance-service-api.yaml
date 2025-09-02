@@ -12,14 +12,14 @@ info:
   version: 0.0.1
 
 paths:
-  /api/v1/write-off-range:
+  /api/v1/write-off-transaction:
     get:
       tags:
-        - write-off-range
-      operationId: getBalanceRange
+        - write-off-transaction
+      operationId: getWriteOffTransactions
       parameters:
         - name: balanceProvider
-          description: источник получения списаний баланса (в каком банке находится счет)
+          description: Источник получения списаний баланса (в каком банке находится счет)
           in: query
           required: true
           schema:
@@ -28,26 +28,19 @@ paths:
               - ALFA_BANK
               - NANDUQ_BANK
         - name: start
-          description: Дата и время начала (включительно) интервала времени выборки списаний баланса
+          description: Дата и время начала (включительно) интервала времени выборки списаний баланса (LocalDateTime)
           in: query
           required: true
           schema:
             type: string
-            format: date
+            format: date-time
         - name: end
-          description: Дата окончания (включительно) интервала времени выборки списаний баланса
+          description: Дата и время окончания (не включительно) интервала времени выборки списаний баланса (LocalDateTime)
           in: query
           required: true
           schema:
             type: string
-            format: date
-        - name: step
-          description: Шаг выборки списаний баланса (в секундах)
-          in: query
-          required: true
-          schema:
-            type: number
-            format: int64
+            format: date-time
         - name: pageIndex
           description: Номер страницы пагинации
           in: query
@@ -55,7 +48,7 @@ paths:
           schema:
             type: number
             format: int64
-            default: 1
+            default: 0
         - name: sizePage
           description: Количество элементов на странице пагинации
           in: query
@@ -63,14 +56,14 @@ paths:
           schema:
             type: number
             format: int64
-            default: 50
+            default: 100
       responses:
         200:
           description: OK
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/WriteOffRangeData"
+                $ref: "#/components/schemas/WriteOffTransactionData"
 
   /api/v1/current-balance:
     get:
@@ -102,14 +95,14 @@ components:
       description: Объект текущего баланса
       properties:
         currentBalance:
-          description: Состояние баланса (Сумма на балансе) в копейках
-          type: integer
-          example: 100000000
+          description: Состояние баланса (Сумма на балансе) в формате "1000000.00" разделитель точка, два знака в дробной части
+          type: string
+          example: "1000000.00"
         time:
-          description: Дата и время актуального состояния баланса в формате "2018-03-20T09:12:28+03:00"
+          description: Дата и время актуального состояния баланса в формате "2018-03-20T09:12:28" (LocalDateTime)
           type: string
           format: date-time
-          example: 2018-03-20T09:12:28+03:00
+          example: 2018-03-20T09:12:28
         balanceProvider:
           description: Источник получения состояния баланса (в каком банке находится счет)
           example: ALFA_BANK
@@ -118,14 +111,14 @@ components:
             - ALFA_BANK
             - NANDUQ_BANK
 
-    WriteOffRangeData:
+    WriteOffTransactionData:
       type: object
       properties:
         metricList:
           type: array
           description: Массив метрик
           items:
-            $ref: '#/components/schemas/Metric'
+            $ref: '#/components/schemas/WriteOffTransaction'
         pagination:
           $ref: '#/components/schemas/Pagination'
 
@@ -136,27 +129,26 @@ components:
         pageIndex:
           description: Номер страницы
           type: integer
-          example: 1
+          example: 0
         sizePage:
           description: Количество элементов на странице
           type: integer
-          example: 5
+          example: 100
         totalPages:
           description: Количество страниц
           type: integer
-          example: 50
+          example: 10
 
-    Metric:
+    WriteOffTransaction:
       type: object
-      description: Объект метрики
+      description: Объект метрики (индивидуальная транзакция)
       properties:
         time:
-          description: Дата и время окончания интервала суммы списаний баланса в формате "2018-03-20T09:12:28+03:00"
+          description: Дата и время проведения транзакции в формате "2018-03-20T09:12:28" (LocalDateTime)
           type: string
           format: date-time
-          example: 2018-03-20T09:12:28+03:00
+          example: 2018-03-20T09:12:28
         value:
-          description: Общая сумма списаний с баланса в копейках за период от time - step (не включительно) до time (включительно)
-          type: number
-          format: int64
-          example: 100000000
+          description: Сумма списаний в рамках транзакции в формате "1000000.00" разделитель точка, два знака в дробной части
+          type: string
+          example: "1000000.00"
