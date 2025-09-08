@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring", uses = { DateTimeMapper.class })
+@Mapper(componentModel = "spring", uses = { SupportMapper.class })
 public interface BalanceMapper {
 
     String LAST_PREDICTION_VALUE = "lastMetricValue";
@@ -26,14 +26,10 @@ public interface BalanceMapper {
     String REGEX = "=";
     String NEW_LINE_SYMBOL = "\n";
 
-    List<BalanceMetricDto> mapModelListToDtoList(List<MetricModel> balanceModels);
-
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "time", source = "time")
     @Mapping(target = "value", source = "value")
     BalanceMetricDto mapModelToDto(MetricModel model);
-
-    BalanceDto mapEntityToDto(BalanceEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "timestamp", ignore = true)

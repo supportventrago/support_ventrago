@@ -20,7 +20,6 @@ public interface NotificationMapper {
     @Mapping(target = "currentBalance", source = "currentBalance", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
     @Mapping(target = "predictionBalance", source = "predictionBalance", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
     @Mapping(target = "delta", source = "balanceReplenishment", qualifiedByName = MAP_LONG_TO_BIG_DECIMAL)
-    @Mapping(target = "precision", source = "precisionPercentage")
     NotificationModel mapDtoToModel(BalanceDto dto);
 
     @Named(MAP_LONG_TO_BIG_DECIMAL)

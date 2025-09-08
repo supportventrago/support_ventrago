@@ -11,11 +11,10 @@ import reactor.core.publisher.Mono;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
-import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
 import ru.egartech.balancepredictionservice.model.balance.CurrentBalanceModel;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Slf4j
@@ -25,57 +24,23 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
 
     @Value("${application.external-service.balance-service.base-url}")
     private String baseUrl;
-    @Value("${application.external-service.balance-service.get-balance-range}")
-    private String balancePath;
-    @Value("${application.external-service.balance-service.get-write-off-range}")
-    private String writeOffPath;
+    @Value("${application.external-service.balance-service.get-write-off-transactional}")
+    private String writeOffTransactionalPath;
     @Value("${application.external-service.balance-service.get-current-balance}")
     private String currentBalancePath;
 
     private final WebClient webClient;
 
     @Override
-    public BalanceDataResponseModel getBalanceRange(BalanceProvider balanceProvider,
-                                                    LocalDate start,
-                                                    LocalDate end,
-                                                    int step,
-                                                    int pageIndex,
-                                                    int sizePage) {
-        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, balancePath);
-        log.info("Параметры запроса balanceProvider={} start={} end={} step={} pageIndex={} sizePage={} ", balanceProvider, start, end, step, pageIndex, sizePage);
-        BalanceDataResponseModel response = webClient.get()
-                .uri(baseUrl, uriBuilder -> uriBuilder
-                        .path(balancePath)
-                        .queryParam("balanceProvider", balanceProvider)
-                        .queryParam("start", start)
-                        .queryParam("end", end)
-                        .queryParam("step", step)
-                        .queryParam("pageIndex", pageIndex)
-                        .queryParam("sizePage", sizePage)
-                        .build())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError,
-                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
-                .bodyToMono(new ParameterizedTypeReference<BalanceDataResponseModel>() {})
-                .block();
-        if (Objects.isNull(response) || response.getBalanceList().isEmpty()) {
-            throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
-        }
-        log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
-        return response;
-    }
-
-    @Override
-    public WriteOffDataResponseModel getWriteOffRange(BalanceProvider balanceProvider, LocalDate start, LocalDate end, int step, int pageIndex, int sizePage) {
-        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, writeOffPath);
-        log.info("Параметры запроса balanceProvider={} start={} end={} step={} pageIndex={} sizePage={} ", balanceProvider, start, end, step, pageIndex, sizePage);
+    public WriteOffDataResponseModel getWriteOffTransaction(BalanceProvider balanceProvider, LocalDateTime start, LocalDateTime end, int pageIndex, int sizePage) {
+        log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, writeOffTransactionalPath);
+        log.info("Параметры запроса balanceProvider={} start={} end={} pageIndex={} sizePage={} ", balanceProvider, start, end, pageIndex, sizePage);
         WriteOffDataResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
-                        .path(writeOffPath)
+                        .path(writeOffTransactionalPath)
                         .queryParam("balanceProvider", balanceProvider)
                         .queryParam("start", start)
                         .queryParam("end", end)
-                        .queryParam("step", step)
                         .queryParam("pageIndex", pageIndex)
                         .queryParam("sizePage", sizePage)
                         .build())

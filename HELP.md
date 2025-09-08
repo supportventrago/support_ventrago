@@ -19,13 +19,12 @@
 
 
 * BALANCE_SERVICE_BASE_URL корневой путь к сервису балансов, default: -
-* BALANCE_SERVICE_GET_BALANCE_RANGE_PATH путь к сервису балансов для получения диапазона балансов, default: /api/v1/balance-range
-* BALANCE_SERVICE_GET_WRITE_OFF_RANGE_PATH путь к сервису балансов для получения диапазона списаний, default: /api/v1/write-off-range
+* BALANCE_SERVICE_GET_WRITE_OFF_TRANSACTIONAL_PATH путь к сервису балансов для получения чистых транзакций, default: /api/v1/write-off-transactional
 * BALANCE_SERVICE_GET_CURRENT_BALANCE_PATH путь к сервису балансов для получения текущего баланса, default: /api/v1/current-balance
 * BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION период за который необходимо получить статистику баланса (в днях), default: 30
 * BALANCE_SERVICE_STEP_FOR_SELECTION интервал времени между соседними элементами в статистике баланса (в секундах), default: 3600
-* BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX индекс страницы пагинации, default: 1
-* BALANCE_SERVICE_PAGINATION_SIZE_PAGE кол-во элементов на странице пагинации, default: 50
+* BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX индекс страницы пагинации, default: 0
+* BALANCE_SERVICE_PAGINATION_SIZE_PAGE кол-во элементов на странице пагинации, default: 100
 
 
 * BANK_INTEGRATION_SERVICE_BASE_URL корневой путь к сервису пополнения счета в банке, default: -
@@ -51,3 +50,7 @@
 * SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB крон джобы получения производственного календаря на следующий год, для отключения установить "-", default: 0 0 0 15 12 *   00:00:00 15 декабря каждый год
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT5M   5 минут
+* SCHEDULER_TRANSACTION_GET_LAST_TRANSACTION_JOB крон джобы получения транзакций, для отключения установить "-", default: 0 * * * * *   каждую минуту
+* SCHEDULER_TRANSACTION_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT3M   30 секунд
+* SCHEDULER_TRANSACTION_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT5M   30 секунд
+

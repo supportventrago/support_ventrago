@@ -3,6 +3,7 @@ package ru.egartech.balancepredictionservice.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
@@ -17,6 +18,7 @@ import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
+import ru.egartech.balancepredictionservice.service.TransactionService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,6 +34,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     private int step;
 
     private final BalanceService balanceService;
+    private final TransactionService transactionService;
     private final ProductionCalendarService productionCalendarService;
     private final PredictionService predictionService;
     private final BankIntegrationService bankIntegrationService;
@@ -40,26 +43,31 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     @Override
     public void balancePredictionWithSendAccountReplenishment(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        BalanceDto balance = balancePrediction(balanceProvider);
+        BalanceDto balance = balancePrediction(balanceProvider, null, null);
         sendReplenishment(balance);
         log.debug("Окончание работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
     }
 
     @Override
-    public BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider) {
+    public BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider,
+                                                     @Nullable LocalDateTime startIntervalForGetTransaction,
+                                                     @Nullable LocalDateTime endIntervalForGetTransaction) {
         log.debug("Начало работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        BalanceDto balanceDto = balancePrediction(balanceProvider);
+        BalanceDto balanceDto = balancePrediction(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
         sendReplenishment(balanceDto);
         BalanceResponseModel response = balanceMapper.mapBalanceDtoToBalanceResponseModel(balanceDto);
         log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
         return response;
     }
 
-    public BalanceDto balancePrediction(BalanceProvider balanceProvider) {
+    public BalanceDto balancePrediction(BalanceProvider balanceProvider,
+                                        @Nullable LocalDateTime startIntervalForGetTransaction,
+                                        @Nullable LocalDateTime endIntervalForGetTransaction) {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
         log.info("Получение списаний со счета из BalanceService");
-        List<BalanceMetricDto> balanceMetricDtoList = balanceService.getWriteOffMetricsFromExternalService(balanceProvider);
+        List<BalanceMetricDto> balanceMetricDtoList =
+                transactionService.getAggregatedWriteOffMetricList(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
 
         log.info("Получение текущего баланса счета");
         long currentBalance = balanceService.getCurrentBalanceFromExternalService(balanceProvider);
