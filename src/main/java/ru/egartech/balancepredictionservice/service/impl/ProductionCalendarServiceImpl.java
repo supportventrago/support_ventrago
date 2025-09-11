@@ -14,6 +14,7 @@ import ru.egartech.balancepredictionservice.mapper.ProductionCalendarMapper;
 import ru.egartech.balancepredictionservice.repository.ProductionCalendarRepository;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
@@ -117,6 +118,7 @@ public class ProductionCalendarServiceImpl implements ProductionCalendarService 
                         }
                     };
                     productionCalendarEntity.setType(type);
+                    productionCalendarEntity.setRiskCoefficient(BigDecimal.ONE);
                     return productionCalendarEntity;
                 }).toList();
         productionCalendarRepository.saveAll(productionCalendarEntities);

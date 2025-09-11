@@ -13,5 +13,4 @@ public class NotificationModel {
     private BigDecimal currentBalance;
     private BigDecimal predictionBalance;
     private BigDecimal delta;
-    private Integer precision;
 }

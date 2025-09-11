@@ -4,6 +4,7 @@ import lombok.Data;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -11,9 +12,9 @@ import java.util.UUID;
 public class BalanceResponseModel {
     private UUID id;
     private BalanceProvider balanceProvider;
-    private Long currentBalance;
-    private Long predictionBalance;
-    private Long balanceReplenishment;
+    private BigDecimal currentBalance;
+    private BigDecimal predictionBalance;
+    private BigDecimal balanceReplenishment;
     private Integer countHoursPrediction;
     private PredictionStatus predictionStatus;
     private Integer precisionPercentage;

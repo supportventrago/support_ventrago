@@ -39,21 +39,14 @@ components:
           example: ALFA_BANK
           description: источник получения баланса (в каком банке находится счет)
         currentBalance:
-          type: number
-          format: int64
-          example: 100000000
-          description: Текущий баланс счета в копейках
+          type: string
+          example: "1000000.00"
+          description: Текущий баланс счета в формате "1000000.00" разделитель точка, два знака в дробной части
         predictionBalance:
-          type: number
-          format: int64
-          example: 150000000
-          description: Прогнозируемый баланс счета в копейках
+          type: string
+          example: "1500000.00"
+          description: Прогнозируемый баланс счета в формате "1500000.00" разделитель точка, два знака в дробной части
         delta:
-          type: number
-          format: int64
-          example: 50000000
-          description: Сумма на сколько надо пополнить баланс счета в копейках
-        precision:
-          type: integer
-          example: 80
-          description: Процент точности прогноза
+          type: string
+          example: "500000.00"
+          description: Сумма на сколько надо пополнить баланс счета в формате "500000.00" разделитель точка, два знака в дробной части

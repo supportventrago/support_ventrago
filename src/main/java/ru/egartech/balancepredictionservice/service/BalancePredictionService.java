@@ -1,31 +1,29 @@
 package ru.egartech.balancepredictionservice.service;
 
-import ru.egartech.balancepredictionservice.dto.BalanceDto;
+import org.springframework.lang.Nullable;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
+
+import java.time.LocalDateTime;
 
 public interface BalancePredictionService {
 
     /**
-     * Метод прогнозирования пополнения баланса с последующей отправкой уведомлений
+     * Метод прогнозирования пополнения баланса с последующим автоматическим пополнением через интеграцию с банком
      *
      * @param balanceProvider енам счета для прогнозирования баланса
      */
-    void balancePredictionWithSendNotification(BalanceProvider balanceProvider);
-
-    /**
-     * Основной метод бизнес логики расчета прогноза баланса
-     *
-     * @param balanceProvider енам счета для прогнозирования баланса
-     * @return объект прогнозируемого пополнения баланса
-     */
-    BalanceDto balancePrediction(BalanceProvider balanceProvider);
+    void balancePredictionWithSendAccountReplenishment(BalanceProvider balanceProvider);
 
     /**
      * Метод прогнозирования пополнения баланса для веб слоя
      *
-     * @param balanceProvider енам счета для прогнозирования баланса
+     * @param balanceProvider                енам счета для прогнозирования баланса
+     * @param startIntervalForGetTransaction начало интервала метрик для обучения модели (используется для теста)
+     * @param endIntervalForGetTransaction   окончание интервала метрик для обучения модели (используется для теста)
      * @return объект прогнозируемого пополнения баланса
      */
-    BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider);
+    BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider,
+                                              @Nullable LocalDateTime startIntervalForGetTransaction,
+                                              @Nullable LocalDateTime endIntervalForGetTransaction);
 }

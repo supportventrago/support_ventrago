@@ -43,17 +43,19 @@ application:
   external-service:
     balance-service:
       base-url: ${BALANCE_SERVICE_BASE_URL}
-      get-balance-range: ${BALANCE_SERVICE_GET_BALANCE_RANGE_PATH:/api/v1/balance-range}
-      get-write-off-range: ${BALANCE_SERVICE_GET_WRITE_OFF_RANGE_PATH:/api/v1/write-off-range}
+      get-write-off-transactional: ${BALANCE_SERVICE_GET_WRITE_OFF_TRANSACTIONAL_PATH:/api/v1/write-off-transactional}
       get-current-balance: ${BALANCE_SERVICE_GET_CURRENT_BALANCE_PATH:/api/v1/current-balance}
       count-days-for-selection: ${BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION:30}
       step-for-selection: ${BALANCE_SERVICE_STEP_FOR_SELECTION:3600}
       pagination:
-        start-page-index: ${BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX:1}
-        size-page: ${BALANCE_SERVICE_PAGINATION_SIZE_PAGE:50}
+        start-page-index: ${BALANCE_SERVICE_PAGINATION_START_PAGE_INDEX:0}
+        size-page: ${BALANCE_SERVICE_PAGINATION_SIZE_PAGE:100}
     notification-service:
       base-url: ${NOTIFICATION_SERVICE_BASE_URL}
       send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
+    bank-integration-service:
+      base-url: ${BANK_INTEGRATION_SERVICE_BASE_URL}
+      send-account-replenishment-path: ${BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH:/api/v1/send-account-replenishment}
     production-calendar:
       base-url: ${PRODUCTION_CALENDAR_BASE_URL:https://isdayoff.ru}
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}
@@ -77,6 +79,9 @@ application:
       fill-next-year-job: ${SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB:0 0 0 15 12 *}
       lock-at-least-for: ${SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR:PT3M}
       lock-at-most-for: ${SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR:PT5M}
-
+    transaction:
+      get-last-transaction-job: ${SCHEDULER_TRANSACTION_GET_LAST_TRANSACTION_JOB:0 * * * * *}
+      lock-at-least-for: ${SCHEDULER_TRANSACTION_LOCK_AT_LEAST_FOR:PT30S}
+      lock-at-most-for: ${SCHEDULER_TRANSACTION_LOCK_AT_MOST_FOR:PT30S}
   python:
     script-name: prediction-script.py
