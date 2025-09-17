@@ -16,6 +16,7 @@ import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
+import ru.egartech.balancepredictionservice.service.NotificationService;
 import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
@@ -37,6 +38,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
     private final TransactionService transactionService;
     private final ProductionCalendarService productionCalendarService;
     private final PredictionService predictionService;
+    private final NotificationService notificationService;
     private final BankIntegrationService bankIntegrationService;
     private final BalanceMapper balanceMapper;
 
@@ -118,6 +120,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
             case UP_BALANCE -> {
                 log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
                 bankIntegrationService.sendAccountReplenishment(balance);
+                notificationService.sendNotification(balance);
                 balanceService.saveBalance(balance);
             }
             case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
