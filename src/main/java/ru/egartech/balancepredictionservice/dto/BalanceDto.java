@@ -20,4 +20,5 @@ public class BalanceDto {
     private PredictionStatus predictionStatus;
     private Integer precisionPercentage;
     private LocalDateTime timestamp;
+    private String idempotencyKey;
 }

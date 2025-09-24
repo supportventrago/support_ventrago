@@ -28,7 +28,7 @@
 
 
 * BANK_INTEGRATION_SERVICE_BASE_URL корневой путь к сервису пополнения счета в банке, default: -
-* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/send-account-replenishment
+* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/transfer/transfers
 
 
 * PRODUCTION_CALENDAR_BASE_URL корневой путь к внешнему сервису производственного календаря, default: https://isdayoff.ru

@@ -1,0 +1,17 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20250514_add_column_to_production_calendar_table" author="melkin">
+        <preConditions>
+            <tableExists tableName="production_calendar"/>
+            <not>
+                <columnExists tableName="production_calendar" columnName="risk_coefficient"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="production_calendar">
+            <column name="risk_coefficient" type="NUMERIC">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
