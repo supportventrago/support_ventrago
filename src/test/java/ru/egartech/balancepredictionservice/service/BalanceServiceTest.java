@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
-import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
@@ -42,15 +41,6 @@ public class BalanceServiceTest {
     void setUp() {
         final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         logger.setLevel(Level.DEBUG);
-
-        int countDays = 30;
-        int step = 3600;
-        int startPageIndex = 1;
-        int sizePage = 50;
-        ReflectionTestUtils.setField(balanceService, "countDays", countDays);
-        ReflectionTestUtils.setField(balanceService, "step", step);
-        ReflectionTestUtils.setField(balanceService, "startPageIndex", startPageIndex);
-        ReflectionTestUtils.setField(balanceService, "sizePage", sizePage);
     }
 
     @Test

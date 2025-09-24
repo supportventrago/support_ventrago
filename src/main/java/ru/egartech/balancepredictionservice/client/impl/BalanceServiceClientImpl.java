@@ -15,6 +15,7 @@ import ru.egartech.balancepredictionservice.model.balance.CurrentBalanceModel;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 @Slf4j
@@ -34,7 +35,12 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
     @Override
     public WriteOffDataResponseModel getWriteOffTransaction(BalanceProvider balanceProvider, LocalDateTime start, LocalDateTime end, int pageIndex, int sizePage) {
         log.info("Выполняется вызов к внешнему сервису BalanceService {}{}", baseUrl, writeOffTransactionalPath);
-        log.info("Параметры запроса balanceProvider={} start={} end={} pageIndex={} sizePage={} ", balanceProvider, start, end, pageIndex, sizePage);
+        log.info("Параметры запроса balanceProvider={} start={} end={} pageIndex={} sizePage={} ",
+                balanceProvider,
+                start.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                end.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                pageIndex,
+                sizePage);
         WriteOffDataResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(writeOffTransactionalPath)

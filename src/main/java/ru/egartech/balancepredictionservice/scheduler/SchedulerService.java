@@ -19,24 +19,14 @@ public class SchedulerService {
     private final TransactionService transactionService;
     private final ProductionCalendarService productionCalendarService;
 
-    @Scheduled(cron = "${application.scheduler.alfa.check-balance-job}")
-    @SchedulerLock(name = "checkBalanceAlfaJob",
-            lockAtLeastFor = "${application.scheduler.alfa.lock-at-least-for}",
-            lockAtMostFor = "${application.scheduler.alfa.lock-at-most-for}")
+    @Scheduled(cron = "${application.scheduler.alfa.balance.predict-balance-job}")
+    @SchedulerLock(name = "fillOldTransactionAlfaJobAndCheckBalanceAlfaJob",
+            lockAtLeastFor = "${application.scheduler.alfa.balance.lock-at-least-for}",
+            lockAtMostFor = "${application.scheduler.alfa.balance.lock-at-most-for}")
     public void checkBalanceAlfaJob() {
         log.info("Джоба проверки баланса в Альфа-Банке стартонула");
         balancePredictionService.balancePredictionWithSendAccountReplenishment(BalanceProvider.ALFA_BANK);
         log.info("Джоба проверки баланса в Альфа-Банке закончила работу");
-    }
-
-    @Scheduled(cron = "${application.scheduler.nanduq.check-balance-job}")
-    @SchedulerLock(name = "checkBalanceNanduqJob",
-            lockAtLeastFor = "${application.scheduler.nanduq.lock-at-least-for}",
-            lockAtMostFor = "${application.scheduler.nanduq.lock-at-most-for}")
-    public void checkBalanceNanduqJob() {
-        log.info("Джоба проверки баланса в NanduQ-Банке стартонула");
-        balancePredictionService.balancePredictionWithSendAccountReplenishment(BalanceProvider.NANDUQ_BANK);
-        log.info("Джоба проверки баланса в NanduQ-Банке закончила работу");
     }
 
     @Scheduled(cron = "${application.scheduler.production-calendar.fill-next-year-job}")
@@ -51,7 +41,6 @@ public class SchedulerService {
 
     @Scheduled(initialDelay = 0)
     @SchedulerLock(name = "fillProductionCalendarFromCurrentYearJob",
-            lockAtLeastFor = "PT3M",
             lockAtMostFor = "PT5M")
     public void fillProductionCalendarFromCurrentYearJob() {
         log.info("Разовая джоба заполнения производственного календаря за текущий год стартонула");
@@ -59,14 +48,23 @@ public class SchedulerService {
         log.info("Разовая джоба заполнения производственного календаря за текущий год закончила работу");
     }
 
-    @Scheduled(cron = "${application.scheduler.transaction.get-last-transaction-job}")
-    @SchedulerLock(name = "getLastTransactionJob",
-            lockAtLeastFor = "${application.scheduler.transaction.lock-at-least-for}",
-            lockAtMostFor = "${application.scheduler.transaction.lock-at-most-for}")
-    public void getLastTransactionJob() {
+    @Scheduled(cron = "${application.scheduler.alfa.transaction.get-transaction-job}")
+    @SchedulerLock(name = "getPeriodicalTransactionAlfaJob",
+            lockAtLeastFor = "${application.scheduler.alfa.transaction.lock-at-least-for}",
+            lockAtMostFor = "${application.scheduler.alfa.transaction.lock-at-most-for}")
+    public void getPeriodicalTransactionAlfaJob() {
         log.info("Джоба получения последних транзакций отработанных по счету в Альфа-Банке стартонула");
         transactionService.getWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
         log.info("Джоба получения последних транзакций отработанных по счету в Альфа-Банке закончила работу");
+    }
+
+    @Scheduled(initialDelay = 0)
+    @SchedulerLock(name = "fillOldTransactionAlfaJobAndCheckBalanceAlfaJob",
+            lockAtMostFor = "PT10M")
+    public void fillOldTransactionAlfaJob() {
+        log.info("Разовая джоба заполнения транзакций за предыдущий период стартонула");
+        transactionService.fillWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
+        log.info("Разовая джоба заполнения транзакций за предыдущий период закончила работу");
     }
 
 }

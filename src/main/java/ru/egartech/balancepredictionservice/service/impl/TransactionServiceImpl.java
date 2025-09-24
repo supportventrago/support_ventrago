@@ -3,26 +3,27 @@ package ru.egartech.balancepredictionservice.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.lang.Nullable;
-import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.IntervalForGetTransactionDto;
 import ru.egartech.balancepredictionservice.dto.TransactionDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.entity.TransactionEntity;
 import ru.egartech.balancepredictionservice.exception.BusinessException;
+import ru.egartech.balancepredictionservice.exception.RestException;
 import ru.egartech.balancepredictionservice.mapper.TransactionMapper;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
 import ru.egartech.balancepredictionservice.repository.TransactionRepository;
+import ru.egartech.balancepredictionservice.service.SchedulerUtilService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -37,51 +38,60 @@ public class TransactionServiceImpl implements TransactionService {
     private int startPageIndex;
     @Value("${application.external-service.balance-service.pagination.size-page}")
     private int sizePage;
-    @Value("${application.scheduler.transaction.get-last-transaction-job}")
+    @Value("${application.scheduler.alfa.transaction.get-transaction-job}")
     private String cronGetLastTransactionJob;
+    @Value("${application.scheduler.alfa.balance.predict-balance-job}")
+    private String cronAlfaPredictedBalanceJob;
 
     private final BalanceServiceClient balanceServiceClient;
     private final TransactionMapper transactionMapper;
     private final TransactionRepository transactionRepository;
+    private final SchedulerUtilService schedulerUtilService;
 
     @Override
-    public void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider) {
-        log.debug("Начало работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");
-        LocalDateTime end = LocalDateTime.now();
-        LocalDateTime start = end.minusSeconds(this.getDurationFromCron(cronGetLastTransactionJob));
+    public void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider,
+                                                          LocalDateTime startDate,
+                                                          LocalDateTime endDate) {
+        log.debug("Начало работы метода getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider, " +
+                "LocalDateTime startDate, LocalDateTime endDate) сервиса TransactionServiceImpl");
         int pageIndex = startPageIndex;
         int totalPages = 1;
         while (pageIndex < totalPages) {
             WriteOffDataResponseModel writeOffDataResponseModel =
-                    balanceServiceClient.getWriteOffTransaction(balanceProvider, start, end, pageIndex, sizePage);
+                    balanceServiceClient.getWriteOffTransaction(balanceProvider, startDate, endDate, pageIndex, sizePage);
             List<TransactionDto> transactionDtos =
                     transactionMapper.mapMetricModelListToTransactionDtoList(writeOffDataResponseModel.getMetricList());
-            this.saveTransactionList(transactionDtos);
+            this.saveTransactionList(transactionDtos, balanceProvider);
             totalPages = writeOffDataResponseModel.getPagination().getTotalPages();
             pageIndex++;
         }
-        log.debug("Окончание работы метода getWriteOffMetricsFromExternalService() сервиса MetricsServiceImpl");
+        log.debug("Окончание работы метода getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider, " +
+                "LocalDateTime startDate, LocalDateTime endDate) сервиса TransactionServiceImpl");
     }
 
     @Override
-    public void saveTransactionList(List<TransactionDto> transactionDtoList) {
+    public void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider) сервиса TransactionServiceImpl");
+        LocalDateTime endDate = schedulerUtilService.getPrevTimeFromCurrentByCron(cronGetLastTransactionJob);
+        LocalDateTime startDate = endDate.minusSeconds(schedulerUtilService.getDurationByCron(cronGetLastTransactionJob).toSeconds());
+        this.getWriteOffTransactionFromExternalService(balanceProvider, startDate, endDate);
+        log.debug("Окончание работы метода getWriteOffMetricsFromExternalService(BalanceProvider balanceProvider) сервиса TransactionServiceImpl");
+    }
+
+    @Override
+    public void saveTransactionList(List<TransactionDto> transactionDtoList, BalanceProvider balanceProvider) {
         log.debug("Начало сохранения метрик баланса в БД, баланс: {}...", transactionDtoList.stream().limit(10).toList());
-        // todo добавить проверку на уникальность транзакции
         List<TransactionEntity> transactionEntityList =
-                transactionMapper.mapTransactionDtoListToTransactionEntityList(transactionDtoList);
+                transactionMapper.mapTransactionDtoListToTransactionEntityList(transactionDtoList, balanceProvider);
         transactionRepository.saveAll(transactionEntityList);
         log.debug("Окончание сохранения метрик баланса в БД");
     }
 
     @Override
     public List<BalanceMetricDto> getAggregatedWriteOffMetricList(BalanceProvider balanceProvider,
-                                                                  @Nullable LocalDateTime startIntervalForGetTransaction,
-                                                                  @Nullable LocalDateTime endIntervalForGetTransaction) {
-        log.debug("Начало работы метода getAggregatedWriteOffMetricList() сервиса MetricsServiceImpl");
-        endIntervalForGetTransaction = Optional.ofNullable(endIntervalForGetTransaction)
-                .orElse(LocalDateTime.now().minusSeconds(step));
-        startIntervalForGetTransaction = Optional.ofNullable(startIntervalForGetTransaction)
-                .orElse(endIntervalForGetTransaction.minusDays(countDays));
+                                                                  LocalDateTime startIntervalForGetTransaction,
+                                                                  LocalDateTime endIntervalForGetTransaction) {
+        log.debug("Начало работы метода getAggregatedWriteOffMetricList() сервиса TransactionServiceImpl");
         List<BalanceMetricDto> balanceMetricDtoList = transactionRepository.findAllByParamsWithAggregate(
                         balanceProvider.name(),
                         startIntervalForGetTransaction,
@@ -92,20 +102,59 @@ public class TransactionServiceImpl implements TransactionService {
                 .toList();
         if (balanceMetricDtoList.isEmpty()) {
             String text = String.format("За интервал от %s до %s в БД не найдено ни одной транзакции списания со счета",
-                    startIntervalForGetTransaction,
-                    endIntervalForGetTransaction);
+                    startIntervalForGetTransaction.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                    endIntervalForGetTransaction.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
             throw new BusinessException(text);
         }
-        log.debug("Начало работы метода getAggregatedWriteOffMetricList() сервиса MetricsServiceImpl");
+        log.debug("Окончание работы метода getAggregatedWriteOffMetricList() сервиса TransactionServiceImpl");
         return balanceMetricDtoList;
     }
 
-    private long getDurationFromCron(String cron) {
-        CronExpression expression = CronExpression.parse(cron);
-        LocalDateTime nextTime = expression.next(LocalDateTime.now());
-        long millisDuration = Duration.between(LocalDateTime.now(), nextTime).toMillis();
-        return BigDecimal.valueOf(millisDuration)
-                .divide(BigDecimal.valueOf(1000), 0, RoundingMode.UP)
-                .longValue();
+    @Override
+    public void fillWriteOffTransactionFromExternalService(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода fillWriteOffTransactionFromExternalService() сервиса TransactionServiceImpl");
+        if ("-".equals(cronGetLastTransactionJob)) {
+            log.info("Для периодической задачи получения транзакций в параметре окружения указан \"-\", " +
+                    "что означает отключение этой задачи, " +
+                    "как и задачи для разового получения транзакций при первом старте приложения");
+            return;
+        }
+        LocalDateTime endDate = schedulerUtilService.getPrevTimeFromCurrentByCron(cronGetLastTransactionJob);
+        LocalDateTime startDate = endDate.minusDays(countDays + 1);
+        long countTransactions = transactionRepository.countByParams(balanceProvider, startDate, endDate);
+        if (countTransactions > 0) {
+            log.info("В БД найдены транзакции за период прогнозирования, стартовое заполнение транзакций не требуется");
+            return;
+        }
+        this.getWriteOffTransactionFromExternalService(balanceProvider, startDate, endDate);
+        log.debug("Окончание работы метода fillWriteOffTransactionFromExternalService() сервиса TransactionServiceImpl");
     }
+
+    @Override
+    public IntervalForGetTransactionDto correctingIntervalForGetTransaction(@Nullable LocalDateTime startIntervalForGetTransaction,
+                                                                            @Nullable LocalDateTime endIntervalForGetTransaction) {
+        log.debug("Начало работы метода correctingIntervalForGetTransaction() сервиса TransactionServiceImpl");
+        log.info("Валидация начала и окончания интервала выборки данных по транзакциям списаний из БД");
+        boolean isIntervalDatesNull = Objects.isNull(endIntervalForGetTransaction) &&
+                Objects.isNull(startIntervalForGetTransaction);
+        boolean isIntervalDatesNotNull = Objects.nonNull(startIntervalForGetTransaction) &&
+                Objects.nonNull(endIntervalForGetTransaction);
+        if (!(isIntervalDatesNull || isIntervalDatesNotNull)) {
+            throw new RestException("Аргументы startIntervalForGetTransaction и endIntervalForGetTransaction " +
+                    "либо должны передаваться оба (notNull), либо не одного (null)", HttpStatus.BAD_REQUEST);
+        }
+        if (isIntervalDatesNull) {
+            log.info("Корректировка начала и окончания интервала выборки данных по транзакциям списаний из БД " +
+                    "на дефолтные значения (оба параметра были null)");
+            endIntervalForGetTransaction = schedulerUtilService.getPrevTimeFromCurrentByCron(cronAlfaPredictedBalanceJob);
+            startIntervalForGetTransaction = endIntervalForGetTransaction.minusDays(countDays);
+        }
+        IntervalForGetTransactionDto intervalForGetTransactionDto = IntervalForGetTransactionDto.builder()
+                .startIntervalForGetTransaction(startIntervalForGetTransaction)
+                .endIntervalForGetTransaction(endIntervalForGetTransaction)
+                .build();
+        log.debug("Окончание работы метода correctingIntervalForGetTransaction() сервиса TransactionServiceImpl");
+        return intervalForGetTransactionDto;
+    }
+
 }
