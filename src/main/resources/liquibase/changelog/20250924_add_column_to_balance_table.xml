@@ -1,16 +1,15 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="20250514_add_colunm_to_production_calendar_table" author="melkin">
+    <changeSet id="20250924_add_column_to_balance_table" author="melkin">
         <preConditions>
-            <tableExists tableName="production_calendar"/>
+            <tableExists tableName="balance"/>
             <not>
-                <columnExists tableName="production_calendar" columnName="risk_coefficient"/>
+                <columnExists tableName="balance" columnName="idempotencyKey"/>
             </not>
         </preConditions>
-        <addColumn tableName="production_calendar">
-            <column name="risk_coefficient" type="NUMERIC">
-                <constraints nullable="false"/>
+        <addColumn tableName="balance">
+            <column name="idempotency_key" type="VARCHAR(50)">
             </column>
         </addColumn>
     </changeSet>

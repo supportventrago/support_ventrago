@@ -10,8 +10,10 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import ru.egartech.balancepredictionservice.client.BankIntegrationServiceClient;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
-import ru.egartech.balancepredictionservice.model.balance.BalanceDataResponseModel;
-import ru.egartech.balancepredictionservice.model.bankintegration.AccountReplenishmentModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
+
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -26,25 +28,23 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
     private final WebClient webClient;
 
     @Override
-    public void sendAccountReplenishment(AccountReplenishmentModel model) {
+    public TransferResponseModel sendAccountReplenishment(TransferRequestModel request) {
         log.info("Выполняется вызов к внешнему сервису BankIntegrationService {}{}", baseUrl, sendAccountReplenishmentPath);
-//        log.info("Параметры запроса balanceProvider={} start={} end={} step={} pageIndex={} sizePage={} ", balanceProvider, start, end, step, pageIndex, sizePage);
-        webClient.post()
+        log.info("Тело запроса: {}", request);
+        TransferResponseModel response = webClient.post()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(sendAccountReplenishmentPath)
-//                        .queryParam("balanceProvider", balanceProvider)
-//                        .queryParam("start", start)
-//                        .queryParam("end", end)
-//                        .queryParam("step", step)
-//                        .queryParam("pageIndex", pageIndex)
-//                        .queryParam("sizePage", sizePage)
                         .build())
-                .bodyValue(model)
+                .bodyValue(request)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
-                .bodyToMono(new ParameterizedTypeReference<BalanceDataResponseModel>() {})
+                .bodyToMono(new ParameterizedTypeReference<TransferResponseModel>() {})
                 .block();
-        log.info("Получен положительный ответ от BankIntegrationService");
+        if (Objects.isNull(response)) {
+            throw new WebClientException("Внешний сервис - " + baseUrl + " вернул пустой ответ");
+        }
+        log.info("Получен положительный ответ от BankIntegrationService: {}", response);
+        return response;
     }
 }

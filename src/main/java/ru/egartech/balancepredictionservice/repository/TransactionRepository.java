@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ru.egartech.balancepredictionservice.dto.TransactionAggregateDto;
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.entity.TransactionEntity;
 
 import java.time.LocalDateTime;
@@ -24,5 +25,10 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
             @Param("startTime") LocalDateTime from,
             @Param("endTime") LocalDateTime to,
             @Param("intervalSeconds") int step);
+
+    @Query("select count(t) " +
+            "from TransactionEntity t " +
+            "where t.balanceProvider = :balanceProvider and t.time between :start and :end")
+    long countByParams(BalanceProvider balanceProvider, LocalDateTime start, LocalDateTime end);
 
 }

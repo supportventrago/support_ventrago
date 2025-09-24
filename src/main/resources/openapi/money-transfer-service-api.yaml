@@ -1,0 +1,173 @@
+openapi: 3.1.0
+info:
+  title: Money Transfer Service
+  version: 1.0.0
+  description: |
+    Service to transfer funds between accounts using Kotlin, Spring WebFlux, and PostgreSQL (R2DBC).
+    Supports idempotency and optimistic locking to ensure atomicity and concurrency safety.
+servers:
+  - url: http://localhost:8080
+    description: Local server
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/transfer/transfers:
+    post:
+      summary: Create a transfer
+      operationId: createTransfer
+      security:
+        - bearerAuth: [transfer:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+            examples:
+              happy:
+                summary: Happy path
+                value:
+                  from: MAIN_ACCOUNT
+                  to: OPERATION_ACCOUNT
+                  amount: 1000
+                  idempotencyKey: "dedupe-123"
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+              examples:
+                created:
+                  value:
+                    id: "00000000-0000-0000-0000-000000000001"
+                    status: COMPLETED
+                    amount: 1000
+                    from: MAIN_ACCOUNT
+                    to: OPERATION_ACCOUNT
+                    createdAt: "2025-09-19T12:00:00Z"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (insufficient funds or concurrency)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                insufficient:
+                  value:
+                    code: INSUFFICIENT_FUNDS
+                    message: Insufficient funds
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            type: string
+          description: Idempotency key to deduplicate retries
+  /api/v1/transfer/transfers/{id}:
+    get:
+      summary: Get transfer by id
+      operationId: getTransfer
+      security:
+        - bearerAuth: [transfer:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Transfer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT bearer token. Scopes include transfer:write and transfer:read.
+  schemas:
+    AccountType:
+      type: string
+      enum: [MAIN_ACCOUNT, OPERATION_ACCOUNT, OTHER]
+    TransferStatus:
+      type: string
+      enum: [PENDING, COMPLETED, FAILED, REJECTED]
+    TransferRequest:
+      type: object
+      required: [from, to, amount]
+      properties:
+        from:
+          $ref: '#/components/schemas/AccountType'
+        to:
+          $ref: '#/components/schemas/AccountType'
+        amount:
+          type: integer
+          format: int64
+          minimum: 1
+        idempotencyKey:
+          type: string
+          description: Optional idempotency key. Recommended.
+    TransferResponse:
+      type: object
+      required: [id, status, amount, from, to, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/TransferStatus'
+        amount:
+          type: integer
+          format: int64
+        from:
+          $ref: '#/components/schemas/AccountType'
+        to:
+          $ref: '#/components/schemas/AccountType'
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO-8601 timestamp
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+          nullable: true
+

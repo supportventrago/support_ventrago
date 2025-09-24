@@ -28,7 +28,7 @@ public class TransactionEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "transaction_sequence")
-    @SequenceGenerator(name="transaction_sequence",sequenceName="transaction_sequence", allocationSize = 1)
+    @SequenceGenerator(name="transaction_sequence",sequenceName="transaction_sequence", allocationSize = 100)
     @Column(name = "id")
     private Long id;
 

@@ -51,4 +51,7 @@ public class BalanceEntity {
     @Column(name = "timestamp")
     @CreatedDate
     private LocalDateTime timestamp;
+
+    @Column(name = "idempotency_key")
+    private String idempotencyKey;
 }

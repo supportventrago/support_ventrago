@@ -7,10 +7,10 @@ import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.IntervalForGetTransactionDto;
 import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
-import ru.egartech.balancepredictionservice.exception.BusinessException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
@@ -21,9 +21,7 @@ import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -44,10 +42,12 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
 
     @Override
     public void balancePredictionWithSendAccountReplenishment(BalanceProvider balanceProvider) {
-        log.debug("Начало работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        BalanceDto balance = balancePrediction(balanceProvider, null, null);
-        sendReplenishment(balance);
-        log.debug("Окончание работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionService для счета в {}", balanceProvider);
+        log.debug("Начало работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionServiceImpl");
+        log.info("Старт бизнес-процесса прогнозирования баланса для {}", balanceProvider);
+        BalanceDto balance = this.balancePrediction(balanceProvider, null, null);
+        this.sendReplenishment(balance);
+        log.info("Окончание бизнес-процесса прогнозирования баланса для {}", balanceProvider);
+        log.debug("Окончание работы метода balancePredictionWithSendAccountReplenishment() сервиса BalancePredictionServiceImpl");
     }
 
     @Override
@@ -55,9 +55,11 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                                                      @Nullable LocalDateTime startIntervalForGetTransaction,
                                                      @Nullable LocalDateTime endIntervalForGetTransaction) {
         log.debug("Начало работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
-        BalanceDto balanceDto = balancePrediction(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
-        sendReplenishment(balanceDto);
+        log.info("Принудительный вызов бизнес-процесса прогнозирования баланса для {} из REST ендпойнта", balanceProvider);
+        BalanceDto balanceDto = this.balancePrediction(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
+        this.sendReplenishment(balanceDto);
         BalanceResponseModel response = balanceMapper.mapBalanceDtoToBalanceResponseModel(balanceDto);
+        log.info("Окончание принудительного вызова бизнес-процесса прогнозирования баланса для {} из REST ендпойнта", balanceProvider);
         log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
         return response;
     }
@@ -67,25 +69,26 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                                         @Nullable LocalDateTime endIntervalForGetTransaction) {
         log.debug("Начало работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
 
+        log.info("Корректировка начала и окончания интервала выборки данных по транзакциям списаний из БД (если они не передавались в метод)");
+        IntervalForGetTransactionDto intervalForGetTransactionDto = transactionService.correctingIntervalForGetTransaction(
+                startIntervalForGetTransaction,
+                endIntervalForGetTransaction);
+        endIntervalForGetTransaction = intervalForGetTransactionDto.getEndIntervalForGetTransaction();
+        startIntervalForGetTransaction = intervalForGetTransactionDto.getStartIntervalForGetTransaction();
+
         log.info("Получение списаний со счета из BalanceService");
-        List<BalanceMetricDto> balanceMetricDtoList =
-                transactionService.getAggregatedWriteOffMetricList(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
+        List<BalanceMetricDto> balanceMetricDtoList = transactionService.getAggregatedWriteOffMetricList(
+                balanceProvider,
+                startIntervalForGetTransaction,
+                endIntervalForGetTransaction);
 
         log.info("Получение текущего баланса счета");
         long currentBalance = balanceService.getCurrentBalanceFromExternalService(balanceProvider);
 
         log.info("Обогащение метрик коэффициентами риска из производственного календаря");
-        LocalDateTime firstTimeMetricBalance = balanceMetricDtoList.stream()
-                .min(Comparator.comparing(BalanceMetricDto::getTime))
-                .orElseThrow(() -> new BusinessException("Не найдена минимальная дата в метриках"))
-                .getTime();
-        LocalDateTime lastTimeMetricBalance = balanceMetricDtoList.stream()
-                .max(Comparator.comparing(BalanceMetricDto::getTime))
-                .orElseThrow(() -> new BusinessException("Не найдена максимальная дата в метриках"))
-                .getTime();
-        LocalDate from = firstTimeMetricBalance.toLocalDate();
-        LocalDate to = lastTimeMetricBalance.toLocalDate();
-        List<ProductionCalendarDto> productionCalendarDtoList = productionCalendarService.getCalendarBetweenDate(from, to);
+        List<ProductionCalendarDto> productionCalendarDtoList = productionCalendarService.getCalendarBetweenDate(
+                startIntervalForGetTransaction.toLocalDate(),
+                endIntervalForGetTransaction.toLocalDate());
         balanceMetricDtoList.forEach(balanceMetricDto -> productionCalendarDtoList.stream()
                 .filter(productionCalendarDto ->
                         productionCalendarDto.getDate().equals(balanceMetricDto.getTime().toLocalDate()))
@@ -94,7 +97,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Метрики обогащенные коэффициентами риска {}...", balanceMetricDtoList.stream().limit(10).toList());
 
         log.info("Получение временной отметки начала прогнозного периода");
-        LocalDateTime startPredictionInterval = lastTimeMetricBalance.plusSeconds(step);
+        LocalDateTime startPredictionInterval = endIntervalForGetTransaction.plusSeconds(step);
         log.info("Временная отметка начала прогнозного периода {}", startPredictionInterval);
 
         log.info("Анализ производственного календаря для получения периода прогнозирования");

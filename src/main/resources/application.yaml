@@ -55,7 +55,7 @@ application:
       send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
     bank-integration-service:
       base-url: ${BANK_INTEGRATION_SERVICE_BASE_URL}
-      send-account-replenishment-path: ${BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH:/api/v1/send-account-replenishment}
+      send-account-replenishment-path: ${BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH:/api/v1/transfer/transfers}
     production-calendar:
       base-url: ${PRODUCTION_CALENDAR_BASE_URL:https://isdayoff.ru}
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}
@@ -68,20 +68,18 @@ application:
 
   scheduler:
     alfa:
-      check-balance-job: ${SCHEDULER_ALFA_CHECK_BALANCE_JOB:0 0/30 * * * *}
-      lock-at-least-for: ${SCHEDULER_ALFA_LOCK_AT_LEAST_FOR:PT3M}
-      lock-at-most-for: ${SCHEDULER_ALFA_LOCK_AT_MOST_FOR:PT5M}
-    nanduq:
-      check-balance-job: ${SCHEDULER_NANDUQ_CHECK_BALANCE_JOB:0 5/30 * * * *}
-      lock-at-least-for: ${SCHEDULER_NANDUQ_LOCK_AT_LEAST_FOR:PT3M}
-      lock-at-most-for: ${SCHEDULER_NANDUQ_LOCK_AT_MOST_FOR:PT5M}
+      balance:
+        predict-balance-job: ${SCHEDULER_ALFA_BALANCE_PREDICT_BALANCE_JOB:0 0/30 * * * *}
+        lock-at-least-for: ${SCHEDULER_ALFA_BALANCE_LOCK_AT_LEAST_FOR:PT90S}
+        lock-at-most-for: ${SCHEDULER_ALFA_BALANCE_LOCK_AT_MOST_FOR:PT2M}
+      transaction:
+        get-transaction-job: ${SCHEDULER_ALFA_TRANSACTION_GET_TRANSACTION_JOB:0 * * * * *}
+        lock-at-least-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_LEAST_FOR:PT30S}
+        lock-at-most-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_MOST_FOR:PT30S}
     production-calendar:
       fill-next-year-job: ${SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB:0 0 0 15 12 *}
       lock-at-least-for: ${SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR:PT3M}
       lock-at-most-for: ${SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR:PT5M}
-    transaction:
-      get-last-transaction-job: ${SCHEDULER_TRANSACTION_GET_LAST_TRANSACTION_JOB:0 * * * * *}
-      lock-at-least-for: ${SCHEDULER_TRANSACTION_LOCK_AT_LEAST_FOR:PT30S}
-      lock-at-most-for: ${SCHEDULER_TRANSACTION_LOCK_AT_MOST_FOR:PT30S}
+
   python:
     script-name: prediction-script.py

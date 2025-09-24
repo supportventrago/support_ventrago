@@ -17,6 +17,7 @@ import ru.egartech.balancepredictionservice.repository.BalanceRepository;
 import ru.egartech.balancepredictionservice.service.BalanceService;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -63,6 +64,7 @@ public class BalanceServiceImpl implements BalanceService {
             balance.setBalanceReplenishment(0L);
             balance.setPredictionStatus(PredictionStatus.NOTHING);
         }
+        balance.setIdempotencyKey(UUID.randomUUID().toString());
         log.info("Баланс = {}", balance);
         return balance;
     }

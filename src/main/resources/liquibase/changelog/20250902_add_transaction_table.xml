@@ -27,6 +27,6 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createSequence sequenceName="transaction_sequence" incrementBy="1"/>
+        <createSequence sequenceName="transaction_sequence" incrementBy="100"/>
     </changeSet>
 </databaseChangeLog>

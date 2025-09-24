@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.service;
 
 import org.springframework.lang.Nullable;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
+import ru.egartech.balancepredictionservice.dto.IntervalForGetTransactionDto;
 import ru.egartech.balancepredictionservice.dto.TransactionDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 
@@ -18,6 +19,20 @@ public interface TransactionService {
      * и сохранение их в БД
      *
      * @param balanceProvider енам счета с которого будут получены транзакции списания
+     * @param startDate начало периода получения транзакций, не обязательный параметр,
+     *                 дефолтное значение при отсутствии - текущее время минус интервал шедулера получения транзакций
+     * @param endDate окончание периода получения транзакций, не обязательный параметр,
+     *               дефолтное значение при отсутствии - текущее время
+     */
+    void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider,
+                                                   LocalDateTime startDate,
+                                                   LocalDateTime endDate);
+
+    /**
+     * Метод получения транзакций списаний со счета из внешнего сервиса
+     * и сохранение их в БД
+     *
+     * @param balanceProvider енам счета с которого будут получены транзакции списания
      */
     void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider);
 
@@ -26,7 +41,7 @@ public interface TransactionService {
      *
      * @param transactionDtoList список объектов транзакций баланса для сохранения в БД
      */
-    void saveTransactionList(List<TransactionDto> transactionDtoList);
+    void saveTransactionList(List<TransactionDto> transactionDtoList, BalanceProvider balanceProvider);
 
     /**
      * Метод получения агрегированных по шагу транзакций списания из БД
@@ -37,6 +52,24 @@ public interface TransactionService {
      * @return список агрегированных транзакций в формате универсальных метрик
      */
     List<BalanceMetricDto> getAggregatedWriteOffMetricList(BalanceProvider balanceProvider,
-                                                           @Nullable LocalDateTime startIntervalForGetTransaction,
-                                                           @Nullable LocalDateTime endIntervalForGetTransaction);
+                                                           LocalDateTime startIntervalForGetTransaction,
+                                                           LocalDateTime endIntervalForGetTransaction);
+
+    /**
+     * Метод стартового заполнения БД транзакциями из внешнего сервиса
+     *
+     * @param balanceProvider енам счета
+     */
+    void fillWriteOffTransactionFromExternalService(BalanceProvider balanceProvider);
+
+    /**
+     * Метод корректировки (проверки на null) начальной и конечной дат интервала для выборки транзакций из БД для обучения модели
+     *
+     * @param startIntervalForGetTransaction начальная дата интервала (возможен null)
+     * @param endIntervalForGetTransaction конечная дата интервала (не должно быть null)
+     * @return объект с откорректированными датами интервала
+     */
+    IntervalForGetTransactionDto correctingIntervalForGetTransaction(@Nullable LocalDateTime startIntervalForGetTransaction,
+                                                                     @Nullable LocalDateTime endIntervalForGetTransaction);
+
 }

@@ -28,7 +28,7 @@
 
 
 * BANK_INTEGRATION_SERVICE_BASE_URL корневой путь к сервису пополнения счета в банке, default: -
-* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/send-account-replenishment
+* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/transfer/transfers
 
 
 * PRODUCTION_CALENDAR_BASE_URL корневой путь к внешнему сервису производственного календаря, default: https://isdayoff.ru
@@ -40,17 +40,13 @@
 * PRODUCTION_CALENDAR_RISK_COEFFICIENT_TWO_DAYS_BEFORE_AND_LATER_NON_WORKDAY_RISK коэффициент риска рабочего дня за 1 день перед или 1 день после нерабочего дня, default: 1.05
 
 
-
-* SCHEDULER_ALFA_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в Альфа Банке, для отключения установить "-", default: 0 0 9 * * *   каждый день в 9:00
-* SCHEDULER_ALFA_LOCK_AT_LEAST_FOR минимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT3M   3 минуты
-* SCHEDULER_ALFA_LOCK_AT_MOST_FOR максимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT5M   5 минут
-* SCHEDULER_NANDUQ_CHECK_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в NANDUQ Банке, для отключения установить "-", default: 0 0 9 * * *   каждый день в 9:00
-* SCHEDULER_NANDUQ_LOCK_AT_LEAST_FOR минимальное время блокировки джобы расчета прогнозирования баланса счета в NANDUQ Банке в формате ISO8601 Duration, default: PT3M   3 минуты
-* SCHEDULER_NANDUQ_LOCK_AT_LEAST_FOR максимальное время блокировки джобы расчета прогнозирования баланса счета в NANDUQ Банке в формате ISO8601 Duration, default: PT5M   5 минут
+* SCHEDULER_ALFA_BALANCE_PREDICT_BALANCE_JOB крон джобы расчета прогнозирования баланса счета в Альфа Банке, для отключения установить "-", default: 0 0 9 * * *   каждый день в 9:00
+* SCHEDULER_ALFA_BALANCE_LOCK_AT_LEAST_FOR минимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT90S   90 секунд
+* SCHEDULER_ALFA_BALANCE_LOCK_AT_MOST_FOR максимальное время блокировки джобы расчета прогнозирования баланса счета в Альфа Банке в формате ISO8601 Duration, default: PT3M   3 минуты
+* SCHEDULER_ALFA_TRANSACTION_GET_TRANSACTION_JOB крон джобы получения транзакций, для отключения установить "-", default: 0 * * * * *   каждую минуту
+* SCHEDULER_ALFA_TRANSACTION_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT30S   30 секунд
+* SCHEDULER_ALFA_TRANSACTION_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT30S   30 секунд
 * SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB крон джобы получения производственного календаря на следующий год, для отключения установить "-", default: 0 0 0 15 12 *   00:00:00 15 декабря каждый год
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT5M   5 минут
-* SCHEDULER_TRANSACTION_GET_LAST_TRANSACTION_JOB крон джобы получения транзакций, для отключения установить "-", default: 0 * * * * *   каждую минуту
-* SCHEDULER_TRANSACTION_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT3M   30 секунд
-* SCHEDULER_TRANSACTION_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT5M   30 секунд
 

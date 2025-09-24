@@ -1,7 +1,8 @@
 package ru.egartech.balancepredictionservice.client;
 
-import ru.egartech.balancepredictionservice.model.bankintegration.AccountReplenishmentModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
 
 public interface BankIntegrationServiceClient {
-    void sendAccountReplenishment(AccountReplenishmentModel model);
+    TransferResponseModel sendAccountReplenishment(TransferRequestModel model);
 }
