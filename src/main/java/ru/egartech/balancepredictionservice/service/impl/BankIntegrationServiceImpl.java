@@ -3,33 +3,66 @@ package ru.egartech.balancepredictionservice.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.egartech.balancepredictionservice.client.BankIntegrationServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.model.bankintegration.AccountType;
+import ru.egartech.balancepredictionservice.dto.enumeration.AccountType;
+import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
+import ru.egartech.balancepredictionservice.dto.enumeration.TransferStatus;
+import ru.egartech.balancepredictionservice.entity.TransferEntity;
+import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
+import ru.egartech.balancepredictionservice.mapper.TransferMapper;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
+import ru.egartech.balancepredictionservice.repository.TransferRepository;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class BankIntegrationServiceImpl implements BankIntegrationService {
 
+    private final TransferRepository transferRepository;
     private final BankIntegrationServiceClient bankIntegrationServiceClient;
+    private final BalanceMapper balanceMapper;
+    private final TransferMapper transferMapper;
 
     @Override
-    public void sendAccountReplenishment(BalanceDto balanceDto) {
-        log.debug("Начало работы метода sendAccountReplenishment() сервиса BankIntegrationService");
-        BigDecimal amountReplenishment = BigDecimal.valueOf(balanceDto.getBalanceReplenishment())
-                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        TransferRequestModel request = new TransferRequestModel();
-        request.setFrom(AccountType.MAIN_ACCOUNT);
-        request.setTo(AccountType.OPERATION_ACCOUNT);
-        request.setAmount(amountReplenishment);
-        request.setIdempotencyKey(balanceDto.getIdempotencyKey());
-        bankIntegrationServiceClient.sendAccountReplenishment(request);
-        log.debug("Начало работы метода sendAccountReplenishment() сервиса BankIntegrationService");
+    public void createTransfer(BalanceDto balanceDto) {
+        log.debug("Начало работы метода createTransfer() сервиса BankIntegrationService");
+
+        TransferEntity transferEntity = new TransferEntity();
+        transferEntity.setBalanceProvider(balanceDto.getBalanceProvider());
+        transferEntity.setFrom(AccountType.MAIN_ACCOUNT);
+        transferEntity.setTo(AccountType.OPERATION_ACCOUNT);
+        transferEntity.setAmount(balanceDto.getBalanceReplenishment());
+        transferEntity.setStatus(TransferStatus.PENDING);
+        transferEntity.setIdempotencyKey(UUID.randomUUID().toString());
+        transferEntity.setPredictedBalance(balanceMapper.mapDtoToEntity(balanceDto));
+        transferRepository.save(transferEntity);
+        TransferRequestModel request = transferMapper.mapEntityToTransferRequestModel(transferEntity);
+        TransferResponseModel response = bankIntegrationServiceClient.createTransfer(request);
+        transferMapper.mergeEntityWithTransferResponseModel(transferEntity, response);
+        transferRepository.save(transferEntity);
+        log.debug("Окончание работы метода createTransfer() сервиса BankIntegrationService");
+    }
+
+    @Override
+    @Transactional
+    public void checkTransferStatus(BalanceProvider balanceProvider) {
+        log.debug("Начало работы метода checkTransferStatus() сервиса BankIntegrationService");
+        List<TransferEntity> transfers =
+                transferRepository.findAllByParams(balanceProvider, List.of(TransferStatus.PENDING));
+        if (!transfers.isEmpty()) {
+            transfers.forEach(transfer -> {
+                TransferResponseModel model = bankIntegrationServiceClient.getTransferById(transfer.getId());
+                transfer.setStatus(model.getStatus());
+            });
+            transferRepository.saveAll(transfers);
+        }
+        log.debug("Окончание работы метода checkTransferStatus() сервиса BankIntegrationService");
     }
 }

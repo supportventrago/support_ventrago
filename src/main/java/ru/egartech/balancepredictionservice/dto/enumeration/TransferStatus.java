@@ -1,4 +1,4 @@
-package ru.egartech.balancepredictionservice.model.bankintegration;
+package ru.egartech.balancepredictionservice.dto.enumeration;
 
 public enum TransferStatus {
     PENDING,

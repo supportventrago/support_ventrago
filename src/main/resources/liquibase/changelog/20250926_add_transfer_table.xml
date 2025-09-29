@@ -1,0 +1,43 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20250926_add_transfer_table" author="melkin">
+        <preConditions>
+            <not>
+                <tableExists tableName="transfer"/>
+            </not>
+        </preConditions>
+        <createTable tableName="transfer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="balance_provider" type="VARCHAR(50)">
+            </column>
+            <column name="transfer_id" type="UUID">
+            </column>
+            <column name="from_account" type="VARCHAR(50)">
+            </column>
+            <column name="to_account" type="VARCHAR(50)">
+            </column>
+            <column name="amount" type="BIGINT">
+            </column>
+            <column name="status" type="VARCHAR(50)">
+            </column>
+            <column name="idempotency_key" type="VARCHAR(50)">
+            </column>
+            <column name="predicted_balance_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_transfer_balance"
+                             references="balance(id)"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP(6))">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modified_date" type="TIMESTAMP(6)">
+            </column>
+            <column name="version" type="INT">
+            </column>
+
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

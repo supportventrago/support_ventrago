@@ -2,6 +2,7 @@ package ru.egartech.balancepredictionservice.model.bankintegration;
 
 import lombok.Data;
 import lombok.ToString;
+import ru.egartech.balancepredictionservice.dto.enumeration.AccountType;
 
 import java.math.BigDecimal;
 

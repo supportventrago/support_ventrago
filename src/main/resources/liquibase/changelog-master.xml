@@ -7,5 +7,6 @@
     <include file="classpath:liquibase/changelog/20250514_add_column_to_production_calendar_table.xml" relativeToChangelogFile="false" />
     <include file="classpath:liquibase/changelog/20250902_add_transaction_table.xml" relativeToChangelogFile="false" />
     <include file="classpath:liquibase/changelog/20250924_add_column_to_balance_table.xml" relativeToChangelogFile="false" />
+    <include file="classpath:liquibase/changelog/20250926_add_transfer_table.xml" relativeToChangelogFile="false" />
 
 </databaseChangeLog>
