@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
+import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
 
@@ -18,6 +19,7 @@ public class SchedulerService {
     private final BalancePredictionService balancePredictionService;
     private final TransactionService transactionService;
     private final ProductionCalendarService productionCalendarService;
+    private final BankIntegrationService bankIntegrationService;
 
     @Scheduled(cron = "${application.scheduler.alfa.balance.predict-balance-job}")
     @SchedulerLock(name = "fillOldTransactionAlfaJobAndCheckBalanceAlfaJob",
@@ -65,6 +67,16 @@ public class SchedulerService {
         log.info("Разовая джоба заполнения транзакций за предыдущий период стартонула");
         transactionService.fillWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
         log.info("Разовая джоба заполнения транзакций за предыдущий период закончила работу");
+    }
+
+    @Scheduled(cron = "${application.scheduler.alfa.transfer.check-transfer-status-job}")
+    @SchedulerLock(name = "checkTransferStatusAlfaJob",
+            lockAtLeastFor = "${application.scheduler.alfa.transfer.lock-at-least-for}",
+            lockAtMostFor = "${application.scheduler.alfa.transfer.lock-at-most-for}")
+    public void checkTransferStatusAlfaJob() {
+        log.info("Разовая джоба проверки статуса проведения платежей стартонула");
+        bankIntegrationService.checkTransferStatus(BalanceProvider.ALFA_BANK);
+        log.info("Разовая джоба проверки статуса проведения платежей закончила работу");
     }
 
 }

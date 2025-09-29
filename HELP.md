@@ -28,7 +28,8 @@
 
 
 * BANK_INTEGRATION_SERVICE_BASE_URL корневой путь к сервису пополнения счета в банке, default: -
-* BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH путь к сервису пополнения счета в банке для пополнения баланса, default: /api/v1/transfer/transfers
+* BANK_INTEGRATION_SERVICE_CREATE_TRANSFER_PATH путь к сервису пополнения счета в банке для создания трансфера, default: /api/v1/transfer/transfers
+* BANK_INTEGRATION_SERVICE_GET_TRANSFER_BY_ID_PATH путь к сервису пополнения счета в банке для получения трансфера по id, default: /api/v1/transfer/transfers/{id}
 
 
 * PRODUCTION_CALENDAR_BASE_URL корневой путь к внешнему сервису производственного календаря, default: https://isdayoff.ru
@@ -46,6 +47,9 @@
 * SCHEDULER_ALFA_TRANSACTION_GET_TRANSACTION_JOB крон джобы получения транзакций, для отключения установить "-", default: 0 * * * * *   каждую минуту
 * SCHEDULER_ALFA_TRANSACTION_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT30S   30 секунд
 * SCHEDULER_ALFA_TRANSACTION_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения транзакций в формате ISO8601 Duration, default: PT30S   30 секунд
+* SCHEDULER_ALFA_TRANSFER_CHECK_TRANSFER_STATUS_JOB крон джобы проверки статуса переводов денежных средств, для отключения установить "-", default: 0 * * * * *   каждую минуту
+* SCHEDULER_ALFA_TRANSFER_LOCK_AT_LEAST_FOR минимальное время блокировки джобы проверки статуса переводов денежных средств в формате ISO8601 Duration, default: PT10S   10 секунд
+* SCHEDULER_ALFA_TRANSFER_LOCK_AT_MOST_FOR максимальное время блокировки джобы проверки статуса переводов денежных средств в формате ISO8601 Duration, default: PT30S   30 секунд
 * SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB крон джобы получения производственного календаря на следующий год, для отключения установить "-", default: 0 0 0 15 12 *   00:00:00 15 декабря каждый год
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR минимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT3M   3 минуты
 * SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_MOST_FOR максимальное время блокировки джобы получения производственного календаря на следующий год в формате ISO8601 Duration, default: PT5M   5 минут

@@ -2,6 +2,8 @@ package ru.egartech.balancepredictionservice.model.bankintegration;
 
 import lombok.Data;
 import lombok.ToString;
+import ru.egartech.balancepredictionservice.dto.enumeration.AccountType;
+import ru.egartech.balancepredictionservice.dto.enumeration.TransferStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

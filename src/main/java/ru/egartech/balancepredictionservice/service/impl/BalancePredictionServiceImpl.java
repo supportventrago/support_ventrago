@@ -122,9 +122,9 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         switch (balance.getPredictionStatus()) {
             case UP_BALANCE -> {
                 log.info("По результатам расчета необходимо пополнить баланс на сумму {}", balance.getBalanceReplenishment());
-                bankIntegrationService.sendAccountReplenishment(balance);
-                notificationService.sendNotification(balance);
                 balanceService.saveBalance(balance);
+                bankIntegrationService.createTransfer(balance);
+                notificationService.sendNotification(balance);
             }
             case NOTHING -> log.info("По результатам расчета баланс пополнять не требуется");
         }

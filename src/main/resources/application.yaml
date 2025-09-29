@@ -55,7 +55,8 @@ application:
       send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
     bank-integration-service:
       base-url: ${BANK_INTEGRATION_SERVICE_BASE_URL}
-      send-account-replenishment-path: ${BANK_INTEGRATION_SERVICE_SEND_ACCOUNT_REPLENISHMENT_PATH:/api/v1/transfer/transfers}
+      create-transfer-path: ${BANK_INTEGRATION_SERVICE_CREATE_TRANSFER_PATH:/api/v1/transfer/transfers}
+      get-transfer-by-id-path: ${BANK_INTEGRATION_SERVICE_GET_TRANSFER_BY_ID_PATH:/api/v1/transfer/transfers/{id}}
     production-calendar:
       base-url: ${PRODUCTION_CALENDAR_BASE_URL:https://isdayoff.ru}
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}
@@ -76,6 +77,10 @@ application:
         get-transaction-job: ${SCHEDULER_ALFA_TRANSACTION_GET_TRANSACTION_JOB:0 * * * * *}
         lock-at-least-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_LEAST_FOR:PT30S}
         lock-at-most-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_MOST_FOR:PT30S}
+      transfer:
+        check-transfer-status-job: ${SCHEDULER_ALFA_TRANSFER_CHECK_TRANSFER_STATUS_JOB:0 * * * * *}
+        lock-at-least-for: ${SCHEDULER_ALFA_TRANSFER_LOCK_AT_LEAST_FOR:PT10S}
+        lock-at-most-for: ${SCHEDULER_ALFA_TRANSFER_LOCK_AT_MOST_FOR:PT30S}
     production-calendar:
       fill-next-year-job: ${SCHEDULER_PRODUCTION_CALENDAR_FILL_NEXT_YEAR_JOB:0 0 0 15 12 *}
       lock-at-least-for: ${SCHEDULER_PRODUCTION_CALENDAR_LOCK_AT_LEAST_FOR:PT3M}

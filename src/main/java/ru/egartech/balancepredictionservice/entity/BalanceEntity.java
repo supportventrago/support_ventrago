@@ -54,4 +54,7 @@ public class BalanceEntity {
 
     @Column(name = "idempotency_key")
     private String idempotencyKey;
+
+    @OneToOne(mappedBy = "predictedBalance", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    private TransferEntity transfer;
 }
