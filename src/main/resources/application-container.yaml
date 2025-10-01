@@ -2,3 +2,7 @@ application:
   python:
     source-file-path: /opt/app
     command: python3
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %clr(%5p [%X{trace_id:-},%X{span_id:-}]) [%thread] %logger{39} - %msg%n"

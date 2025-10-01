@@ -3,6 +3,7 @@
 * APPLICATION_NAME имя приложения, default: balance-prediction-service
 * APPLICATION_PROFILE профиль приложения (local, container), default: container
 * APPLICATION_PORT порт на котором будет запущено приложение, default: 8080
+* METRIC_PORT порт на котором будут доступны метрики, default: 9090
 * APPLICATION_LOGGING уровень логирования сервиса (пример info, debug), default: info
 * APPLICATION_HIBERNATE_SHOW_SQL отображение sql запросов, генерируемых hibernate, default: false
 * APPLICATION_HIBERNATE_GENERATE_STATISTICS отображение статистики hibernate по сохранению данных, default: false

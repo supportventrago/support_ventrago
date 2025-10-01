@@ -19,18 +19,40 @@ spring:
       hibernate.jdbc.batch_size: 100
       hibernate.show_sql: ${APPLICATION_HIBERNATE_SHOW_SQL:false}
       hibernate.generate_statistics: ${APPLICATION_HIBERNATE_GENERATE_STATISTICS:false}
+
 server:
   port: ${APPLICATION_PORT:8080}
+metric:
+  port: ${METRIC_PORT:9090}
 
 logging:
   level:
     root: ${APPLICATION_LOGGING:info}
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  metrics:
+    enable:
+      http: false
+      jvm: false
   endpoint:
     health:
       probes:
         enabled: true
+
+otel:
+  sdk:
+    disabled: false
+  instrumentation:
+    micrometer:
+      enabled: true
+  logs:
+    exporter: none
+  traces:
+    exporter: none
 
 shedlock:
   enabled: ${SHEDLOCK_ENABLED:true}
