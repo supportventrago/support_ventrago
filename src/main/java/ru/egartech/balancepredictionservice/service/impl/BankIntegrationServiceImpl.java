@@ -16,6 +16,7 @@ import ru.egartech.balancepredictionservice.model.bankintegration.TransferReques
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
 import ru.egartech.balancepredictionservice.repository.TransferRepository;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
+import ru.egartech.balancepredictionservice.utils.CustomMetricRegistry;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,11 +30,11 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
     private final BankIntegrationServiceClient bankIntegrationServiceClient;
     private final BalanceMapper balanceMapper;
     private final TransferMapper transferMapper;
+    private final CustomMetricRegistry metricRegistry;
 
     @Override
     public void createTransfer(BalanceDto balanceDto) {
         log.debug("Начало работы метода createTransfer() сервиса BankIntegrationService");
-
         TransferEntity transferEntity = new TransferEntity();
         transferEntity.setBalanceProvider(balanceDto.getBalanceProvider());
         transferEntity.setFrom(AccountType.MAIN_ACCOUNT);
@@ -60,6 +61,13 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
             transfers.forEach(transfer -> {
                 TransferResponseModel model = bankIntegrationServiceClient.getTransferById(transfer.getId());
                 transfer.setStatus(model.getStatus());
+                if (List.of(TransferStatus.FAILED, TransferStatus.REJECTED).contains(model.getStatus())) {
+                    metricRegistry.incrementUnsuccessfulReplenishmentOperation();
+                }
+                if (TransferStatus.COMPLETED.equals(model.getStatus())) {
+                    metricRegistry.incrementSuccessfulReplenishmentOperation();
+                    metricRegistry.setSuccessfulSumReplenishmentOperation(transfer.getAmount());
+                }
             });
             transferRepository.saveAll(transfers);
         }

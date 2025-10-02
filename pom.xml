@@ -36,9 +36,8 @@
         <junit-jupiter-engine.version>5.12.2</junit-jupiter-engine.version>
         <postgresql.version>42.7.5</postgresql.version>
         <shedlock-spring.version>6.4.0</shedlock-spring.version>
-        <liquibase.version>4.33.0</liquibase.version>
+        <liquibase.version>5.0.0</liquibase.version>
         <jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-
         <opentelemetry-instrumentation-bom.version>2.17.1</opentelemetry-instrumentation-bom.version>
         <opentelemetry-exporter-prometheus.version>1.52.0-alpha</opentelemetry-exporter-prometheus.version>
         <prometheus-metrics-exposition-formats.version>1.3.10</prometheus-metrics-exposition-formats.version>
