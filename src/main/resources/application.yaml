@@ -84,10 +84,10 @@ application:
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}
       risk-coefficient:
         manual-risk-map: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_MANUAL_RISK_MAP:02-22,2.0;02-23,2.5;12-31,2.2;01-01,2.8;01-07,1.8}
-        workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_WORKDAY_RISK:2.0}
-        non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_NON_WORKDAY_RISK:2.6}
-        near-non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_NEAR_NON_WORKDAY_RISK:2.3}
-        two-days-before-and-later-non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_TWO_DAYS_BEFORE_AND_LATER_NON_WORKDAY_RISK:2.1}
+        workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_WORKDAY_RISK:1.0}
+        non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_NON_WORKDAY_RISK:1.3}
+        near-non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_NEAR_NON_WORKDAY_RISK:1.15}
+        two-days-before-and-later-non-workday-risk: ${PRODUCTION_CALENDAR_RISK_COEFFICIENT_TWO_DAYS_BEFORE_AND_LATER_NON_WORKDAY_RISK:1.05}
 
   scheduler:
     alfa:
@@ -100,7 +100,7 @@ application:
         lock-at-least-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_LEAST_FOR:PT30S}
         lock-at-most-for: ${SCHEDULER_ALFA_TRANSACTION_LOCK_AT_MOST_FOR:PT30S}
       transfer:
-        check-transfer-status-job: ${SCHEDULER_ALFA_TRANSFER_CHECK_TRANSFER_STATUS_JOB:0 * * * * *}
+        check-transfer-status-job: ${SCHEDULER_ALFA_TRANSFER_CHECK_TRANSFER_STATUS_JOB:30 * * * * *}
         lock-at-least-for: ${SCHEDULER_ALFA_TRANSFER_LOCK_AT_LEAST_FOR:PT10S}
         lock-at-most-for: ${SCHEDULER_ALFA_TRANSFER_LOCK_AT_MOST_FOR:PT30S}
     production-calendar:
