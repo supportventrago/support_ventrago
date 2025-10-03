@@ -55,7 +55,7 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
                 .bodyToMono(new ParameterizedTypeReference<WriteOffDataResponseModel>() {})
                 .block();
-        if (Objects.isNull(response) || response.getMetricList().isEmpty()) {
+        if (Objects.isNull(response)) {
             throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
         }
         log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
