@@ -65,7 +65,7 @@ application:
   external-service:
     balance-service:
       base-url: ${BALANCE_SERVICE_BASE_URL}
-      get-write-off-transactional: ${BALANCE_SERVICE_GET_WRITE_OFF_TRANSACTIONAL_PATH:/api/v1/write-off-transactional}
+      get-write-off-transactional: ${BALANCE_SERVICE_GET_WRITE_OFF_TRANSACTIONAL_PATH:/api/v1/write-off-transaction}
       get-current-balance: ${BALANCE_SERVICE_GET_CURRENT_BALANCE_PATH:/api/v1/current-balance}
       count-days-for-selection: ${BALANCE_SERVICE_COUNT_DAYS_FOR_SELECTION:30}
       step-for-selection: ${BALANCE_SERVICE_STEP_FOR_SELECTION:3600}
