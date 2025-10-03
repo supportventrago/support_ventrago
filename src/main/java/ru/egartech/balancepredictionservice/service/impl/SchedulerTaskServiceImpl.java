@@ -108,7 +108,7 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
 
     @Override
     public void checkTransferStatusAlfaJob() {
-        log.info("Разовая джоба проверки статуса проведения платежей в Альфа банке стартонула");
+        log.info("Джоба проверки статуса проведения платежей в Альфа банке стартонула");
         metricRegistry.setStartTimeScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA);
         try {
             bankIntegrationService.checkTransferStatus(BalanceProvider.ALFA_BANK);
@@ -117,7 +117,7 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
             metricRegistry.setStatusScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA, false);
             throw new SchedulerException(SchedulerType.FILL_TRANSFER_STATUS_ALFA, e);
         }
-        log.info("Разовая джоба проверки статуса проведения платежей в Альфа банке закончила работу");
+        log.info("Джоба проверки статуса проведения платежей в Альфа банке закончила работу");
     }
 
     @Override
@@ -128,19 +128,19 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
 
         intervalInSeconds = schedulerUtilService.getDurationByCron(cronPredictionBalanceAlfaScheduler).toSeconds();
         metricRegistry.setIntervalScheduler(SchedulerType.PREDICTION_BALANCE_ALFA, intervalInSeconds);
-        log.info("Крон прогнозирования баланса: {} продолжительность: {} сек.", cronPredictionBalanceAlfaScheduler, intervalInSeconds);
+        log.info("Крон прогнозирования баланса счета Альфа банка: {} продолжительность: {} сек.", cronPredictionBalanceAlfaScheduler, intervalInSeconds);
 
         intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillProductionCalendarScheduler).toSeconds();
         metricRegistry.setIntervalScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, intervalInSeconds);
-        log.info("Крон прогнозирования баланса: {} продолжительность: {} сек.", cronFillProductionCalendarScheduler, intervalInSeconds);
+        log.info("Крон заполнения производственного календаря: {} продолжительность: {} сек.", cronFillProductionCalendarScheduler, intervalInSeconds);
 
         intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillHistoryTransactionAlfaScheduler).toSeconds();
         metricRegistry.setIntervalScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, intervalInSeconds);
-        log.info("Крон прогнозирования баланса: {} продолжительность: {} сек.", cronFillHistoryTransactionAlfaScheduler, intervalInSeconds);
+        log.info("Крон получения исторических транзакций списания со счета Альфа банка: {} продолжительность: {} сек.", cronFillHistoryTransactionAlfaScheduler, intervalInSeconds);
 
         intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillTransferStatusAlfaScheduler).toSeconds();
         metricRegistry.setIntervalScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA, intervalInSeconds);
-        log.info("Крон прогнозирования баланса: {} продолжительность: {} сек.", cronFillTransferStatusAlfaScheduler, intervalInSeconds);
+        log.info("Крон получения статуса трансфера (перевода) со счета на счет в Альфа банке: {} продолжительность: {} сек.", cronFillTransferStatusAlfaScheduler, intervalInSeconds);
 
         log.info("Разовая системная джоба при старте сервиса закончила работу");
     }

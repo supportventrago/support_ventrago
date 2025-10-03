@@ -52,13 +52,13 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
     }
 
     @Override
-    public TransferResponseModel getTransferById(UUID id) {
+    public TransferResponseModel getTransferById(UUID externalTransferId) {
         log.info("Выполняется вызов к внешнему сервису BankIntegrationService {}{}", baseUrl, getTransferByIdPath);
-        log.info("Параметры запроса id={}", id);
+        log.info("Параметры запроса externalTransferId={}", externalTransferId);
         TransferResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(getTransferByIdPath)
-                        .build(id))
+                        .build(externalTransferId))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         error -> Mono.error(new WebClientException("Внешний сервис - " + baseUrl + ", Code - " + error.statusCode())))

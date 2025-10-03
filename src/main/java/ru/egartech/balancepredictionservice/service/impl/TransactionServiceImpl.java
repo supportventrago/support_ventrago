@@ -59,9 +59,13 @@ public class TransactionServiceImpl implements TransactionService {
         while (pageIndex < totalPages) {
             WriteOffDataResponseModel writeOffDataResponseModel =
                     balanceServiceClient.getWriteOffTransaction(balanceProvider, startDate, endDate, pageIndex, sizePage);
-            List<TransactionDto> transactionDtos =
-                    transactionMapper.mapMetricModelListToTransactionDtoList(writeOffDataResponseModel.getMetricList());
-            this.saveTransactionList(transactionDtos, balanceProvider);
+            if (!writeOffDataResponseModel.getMetricList().isEmpty()) {
+                List<TransactionDto> transactionDtos =
+                        transactionMapper.mapMetricModelListToTransactionDtoList(writeOffDataResponseModel.getMetricList());
+                this.saveTransactionList(transactionDtos, balanceProvider);
+            } else {
+                log.info("Внешний сервис вернул пустой список транзакций");
+            }
             totalPages = writeOffDataResponseModel.getPagination().getTotalPages();
             pageIndex++;
         }

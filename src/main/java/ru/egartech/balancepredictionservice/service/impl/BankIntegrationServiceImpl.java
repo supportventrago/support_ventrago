@@ -40,7 +40,7 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
         transferEntity.setFrom(AccountType.MAIN_ACCOUNT);
         transferEntity.setTo(AccountType.OPERATION_ACCOUNT);
         transferEntity.setAmount(balanceDto.getBalanceReplenishment());
-        transferEntity.setStatus(TransferStatus.PENDING);
+        transferEntity.setStatus(TransferStatus.CREATED);
         transferEntity.setIdempotencyKey(UUID.randomUUID().toString());
         transferEntity.setPredictedBalance(balanceMapper.mapDtoToEntity(balanceDto));
         transferRepository.save(transferEntity);
@@ -55,11 +55,13 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
     @Transactional
     public void checkTransferStatus(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода checkTransferStatus() сервиса BankIntegrationService");
+        log.info("Получение из БД списка трансферов со статусом {} (ожидание подтверждения перевода)",
+                TransferStatus.PENDING );
         List<TransferEntity> transfers =
                 transferRepository.findAllByParams(balanceProvider, List.of(TransferStatus.PENDING));
         if (!transfers.isEmpty()) {
             transfers.forEach(transfer -> {
-                TransferResponseModel model = bankIntegrationServiceClient.getTransferById(transfer.getId());
+                TransferResponseModel model = bankIntegrationServiceClient.getTransferById(transfer.getTransferId());
                 transfer.setStatus(model.getStatus());
                 if (List.of(TransferStatus.FAILED, TransferStatus.REJECTED).contains(model.getStatus())) {
                     metricRegistry.incrementUnsuccessfulReplenishmentOperation();
@@ -70,6 +72,9 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
                 }
             });
             transferRepository.saveAll(transfers);
+            log.info("Произведено обновление статуса у {} трансфера(ов)", transfers.size());
+        } else {
+            log.info("В БД отсутствуют трансферы со статусом {}", TransferStatus.PENDING);
         }
         log.debug("Окончание работы метода checkTransferStatus() сервиса BankIntegrationService");
     }
