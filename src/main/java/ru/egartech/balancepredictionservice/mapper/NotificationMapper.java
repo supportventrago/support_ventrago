@@ -24,6 +24,6 @@ public interface NotificationMapper {
 
     @Named(MAP_LONG_TO_BIG_DECIMAL)
     default BigDecimal mapLongToBigDecimal(Long longValue) {
-        return BigDecimal.valueOf(longValue).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+        return BigDecimal.valueOf(longValue).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 }
