@@ -57,6 +57,10 @@ otel:
 shedlock:
   enabled: ${SHEDLOCK_ENABLED:true}
 
+webclient:
+  retry:
+    count: ${WEBCLIENT_RETRY_COUNT:3}
+
 application:
   business-logic:
     prediction-balance:

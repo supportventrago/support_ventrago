@@ -8,11 +8,14 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 import ru.egartech.balancepredictionservice.client.BankIntegrationServiceClient;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
+import ru.egartech.balancepredictionservice.utils.MessageUtilService;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -27,6 +30,8 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
     private String createTransferPath;
     @Value("${application.external-service.bank-integration-service.get-transfer-by-id-path}")
     private String getTransferByIdPath;
+    @Value("${webclient.retry.count}")
+    private int retriesCount;
 
     private final WebClient webClient;
 
@@ -41,11 +46,24 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
                 .bodyValue(request)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
-                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
+                        error -> Mono.error(new WebClientException(
+                                MessageUtilService.createExceptionHttpErrorText(
+                                        baseUrl,
+                                        createTransferPath,
+                                        error.statusCode().toString())
+                        )))
                 .bodyToMono(new ParameterizedTypeReference<TransferResponseModel>() {})
+                .retryWhen(Retry.backoff(retriesCount, Duration.ofSeconds(3))
+                        .jitter(0.2)
+                        .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> {
+                            throw new WebClientException(MessageUtilService.createExceptionRetryText(
+                                    baseUrl,
+                                    createTransferPath,
+                                    retrySignal.toString()));
+                        }))
                 .block();
         if (Objects.isNull(response)) {
-            throw new WebClientException("Внешний сервис - " + baseUrl + " вернул пустой ответ");
+            throw new WebClientException(MessageUtilService.createExceptionResponseEmptyText(baseUrl, createTransferPath));
         }
         log.info("Получен положительный ответ от BankIntegrationService: {}", response);
         return response;
@@ -61,11 +79,24 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
                         .build(externalTransferId))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
-                        error -> Mono.error(new WebClientException("Внешний сервис - " + baseUrl + ", Code - " + error.statusCode())))
+                        error -> Mono.error(new WebClientException(
+                                MessageUtilService.createExceptionHttpErrorText(
+                                        baseUrl,
+                                        getTransferByIdPath,
+                                        error.statusCode().toString())
+                        )))
                 .bodyToMono(new ParameterizedTypeReference<TransferResponseModel>() {})
+                .retryWhen(Retry.backoff(retriesCount, Duration.ofSeconds(3))
+                        .jitter(0.2)
+                        .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> {
+                            throw new WebClientException(MessageUtilService.createExceptionRetryText(
+                                    baseUrl,
+                                    getTransferByIdPath,
+                                    retrySignal.toString()));
+                        }))
                 .block();
         if (Objects.isNull(response)) {
-            throw new WebClientException("Внешний сервис - " + baseUrl + " вернул пустой ответ");
+            throw new WebClientException(MessageUtilService.createExceptionResponseEmptyText(baseUrl, getTransferByIdPath));
         }
         log.info("Получен положительный ответ от BankIntegrationService: {}", response);
         return response;

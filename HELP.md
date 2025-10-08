@@ -15,6 +15,9 @@
 * DB_PASSWORD пароль для подключения базы данных, default: -
 
 
+* WEBCLIENT_RETRY_COUNT кол-во повторений вызовов внешних сервисов через WebClient, default: 3
+
+
 * BUSINESS_LOGIC_PREDICTION_BALANCE_PERIOD_PREDICTION - полный интервал прогноза, в минутах, default: 60 (60 минут)
 * BUSINESS_LOGIC_PREDICTION_BALANCE_THRESH_HOLD минимальный остаток на счете, прогноз будет стремиться оставлять данное значение баланса с учетом пополнения и прогнозных списаний к концу периода прогнозирования, в копейках, default: 100000000 (1 млн рублей)
 

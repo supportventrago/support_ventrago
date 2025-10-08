@@ -8,12 +8,15 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.balance.CurrentBalanceModel;
 import ru.egartech.balancepredictionservice.model.balance.WriteOffDataResponseModel;
+import ru.egartech.balancepredictionservice.utils.MessageUtilService;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -29,6 +32,8 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
     private String writeOffTransactionalPath;
     @Value("${application.external-service.balance-service.get-current-balance}")
     private String currentBalancePath;
+    @Value("${webclient.retry.count}")
+    private int retriesCount;
 
     private final WebClient webClient;
 
@@ -52,11 +57,24 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         .build())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
-                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
+                        error -> Mono.error(new WebClientException(
+                                MessageUtilService.createExceptionHttpErrorText(
+                                        baseUrl,
+                                        writeOffTransactionalPath,
+                                        error.statusCode().toString())
+                        )))
                 .bodyToMono(new ParameterizedTypeReference<WriteOffDataResponseModel>() {})
+                .retryWhen(Retry.backoff(retriesCount, Duration.ofSeconds(3))
+                        .jitter(0.2)
+                        .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> {
+                            throw new WebClientException(MessageUtilService.createExceptionRetryText(
+                                    baseUrl,
+                                    writeOffTransactionalPath,
+                                    retrySignal.toString()));
+                        }))
                 .block();
         if (Objects.isNull(response)) {
-            throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
+            throw new WebClientException(MessageUtilService.createExceptionResponseEmptyText(baseUrl, writeOffTransactionalPath));
         }
         log.info("Получен ответ от BalanceService: {}...", response.toString10Elements());
         return response;
@@ -73,11 +91,24 @@ public class BalanceServiceClientImpl implements BalanceServiceClient {
                         .build())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
-                        error -> Mono.error(new WebClientException("Внешний сервис - BalanceService, Code - " + error.statusCode())))
+                        error -> Mono.error(new WebClientException(
+                                MessageUtilService.createExceptionHttpErrorText(
+                                        baseUrl,
+                                        currentBalancePath,
+                                        error.statusCode().toString())
+                        )))
                 .bodyToMono(new ParameterizedTypeReference<CurrentBalanceModel>() {})
+                .retryWhen(Retry.backoff(retriesCount, Duration.ofSeconds(3))
+                        .jitter(0.2)
+                        .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> {
+                            throw new WebClientException(MessageUtilService.createExceptionRetryText(
+                                            baseUrl,
+                                            currentBalancePath,
+                                            retrySignal.toString()));
+                        }))
                 .block();
         if (Objects.isNull(response)) {
-            throw new WebClientException("Внешний сервис BalanceService вернул пустой ответ");
+            throw new WebClientException(MessageUtilService.createExceptionResponseEmptyText(baseUrl, currentBalancePath));
         }
         log.info("Получен ответ от BalanceService: {}...", response);
         return response;

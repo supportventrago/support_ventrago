@@ -9,6 +9,7 @@ import ru.egartech.balancepredictionservice.entity.TransactionEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<TransactionEntity, Long> {
 
@@ -30,5 +31,8 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
             "from TransactionEntity t " +
             "where t.balanceProvider = :balanceProvider and t.time between :start and :end")
     long countByParams(BalanceProvider balanceProvider, LocalDateTime start, LocalDateTime end);
+
+    @Query("from TransactionEntity t where t.balanceProvider = :balanceProvider order by t.time desc limit 1")
+    Optional<TransactionEntity> findLastTransaction(BalanceProvider balanceProvider);
 
 }
