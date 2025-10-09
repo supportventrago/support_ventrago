@@ -19,20 +19,6 @@ public interface TransactionService {
      * и сохранение их в БД
      *
      * @param balanceProvider енам счета с которого будут получены транзакции списания
-     * @param startDate начало периода получения транзакций, не обязательный параметр,
-     *                 дефолтное значение при отсутствии - текущее время минус интервал шедулера получения транзакций
-     * @param endDate окончание периода получения транзакций, не обязательный параметр,
-     *               дефолтное значение при отсутствии - текущее время
-     */
-    void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider,
-                                                   LocalDateTime startDate,
-                                                   LocalDateTime endDate);
-
-    /**
-     * Метод получения транзакций списаний со счета из внешнего сервиса
-     * и сохранение их в БД
-     *
-     * @param balanceProvider енам счета с которого будут получены транзакции списания
      */
     void getWriteOffTransactionFromExternalService(BalanceProvider balanceProvider);
 

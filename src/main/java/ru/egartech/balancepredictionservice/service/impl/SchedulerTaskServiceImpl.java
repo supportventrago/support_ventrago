@@ -15,6 +15,8 @@ import ru.egartech.balancepredictionservice.service.SchedulerUtilService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
 import ru.egartech.balancepredictionservice.utils.CustomMetricRegistry;
 
+import java.time.Duration;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -83,6 +85,7 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
         log.info("Джоба получения последних транзакций отработанных по счету в Альфа-Банке стартонула");
         metricRegistry.setStartTimeScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA);
         try {
+            Thread.sleep(Duration.ofSeconds(90));
             transactionService.getWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
             metricRegistry.setStatusScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, true);
         } catch (Exception e) {
