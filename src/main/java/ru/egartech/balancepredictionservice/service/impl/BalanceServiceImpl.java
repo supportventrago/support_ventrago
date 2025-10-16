@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.egartech.balancepredictionservice.client.BalanceServiceClient;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
 import ru.egartech.balancepredictionservice.entity.BalanceEntity;
@@ -48,16 +47,15 @@ public class BalanceServiceImpl implements BalanceService {
     }
 
     @Override
-    public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict) {
+    public BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, long predictWriteOffValue) {
         BalanceDto balance = new BalanceDto();
         balance.setBalanceProvider(balanceProvider);
         balance.setPrecisionPercentage(80);
-        long sumDownBalance = Math.abs(Math.abs(predict.getLastMetricValue()) - Math.abs(predict.getLastPredictionValue()));
         balance.setCurrentBalance(currentBalance);
-        balance.setPredictionBalance(currentBalance - sumDownBalance);
-        boolean isUpBalance = currentBalance - sumDownBalance - threshHold < 0;
+        balance.setPredictionBalance(currentBalance - predictWriteOffValue);
+        boolean isUpBalance = currentBalance - predictWriteOffValue - threshHold < 0;
         if (isUpBalance) {
-            balance.setBalanceReplenishment(sumDownBalance - currentBalance + threshHold);
+            balance.setBalanceReplenishment(predictWriteOffValue - currentBalance + threshHold);
             balance.setPredictionStatus(PredictionStatus.UP_BALANCE);
         } else {
             balance.setBalanceReplenishment(0L);

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.IntervalForGetTransactionDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
@@ -106,11 +105,11 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Интервал периода прогнозирования определен");
 
         log.info("Анализ данных и построение прогнозов");
-        PredictDto predict = predictionService
+        long predictValue = predictionService
                 .createPrediction(balanceMetricDtoList, predictionProductionCalendarDtoList, startPredictionInterval);
 
         log.info("Вычисление суммы пополнения");
-        BalanceDto balance = balanceService.calculateBalance(balanceProvider, currentBalance, predict);
+        BalanceDto balance = balanceService.calculateBalance(balanceProvider, currentBalance, predictValue);
 
         log.debug("Окончание работы метода balancePrediction() сервиса BalancePredictionService для счета в {}", balanceProvider);
         return balance;

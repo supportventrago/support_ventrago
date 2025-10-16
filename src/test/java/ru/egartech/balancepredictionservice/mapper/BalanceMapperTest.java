@@ -9,12 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
-import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,12 +29,7 @@ public class BalanceMapperTest {
     @Test
     @Disabled
     void mapListStringToPredictionDto_happyPath() {
-        BalanceMetricDto metricDto = new BalanceMetricDto();
-        LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
-        metricDto.setTime(now.minusHours(3));
-        metricDto.setValue(1000000L);
-        long expectedCurrentBalance = 500000;
-        long expectedPredictionBalance = 1054166;
+        long sumPredictionValue = 100000000;
         List<String> rowData = List.of(
                 "Shapiro-Wilk: stat = 0.8073, p = 0.1321",
                 "The remains are normal (p > 0.1)",
@@ -51,13 +41,13 @@ public class BalanceMapperTest {
                 "outputDelta=554166",
                 "outputCountHoursPrediction=24",
                 "outputStatus=UP_BALANCE",
-                "outputPrecision=62"
+                "outputPrecision=62",
+                "sumPredictionValue=100000000"
         );
 
-        PredictDto predictDto = balanceMapper.mapListStringToPredictDto(rowData);
+        long predictValue = balanceMapper.mapListStringToLong(rowData);
 
-        assertEquals(expectedCurrentBalance, predictDto.getLastMetricValue());
-        assertEquals(expectedPredictionBalance, predictDto.getLastPredictionValue());
+        assertEquals(sumPredictionValue, predictValue);
     }
 
 }

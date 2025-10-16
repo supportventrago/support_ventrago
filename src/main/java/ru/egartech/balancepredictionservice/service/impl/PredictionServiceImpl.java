@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
@@ -35,7 +34,7 @@ public class PredictionServiceImpl implements PredictionService {
     private final BalanceMapper balanceMapper;
 
     @Override
-    public PredictDto createPrediction(List<BalanceMetricDto> balanceDtos,
+    public long createPrediction(List<BalanceMetricDto> balanceDtos,
                                        List<ProductionCalendarDto> productionCalendarDtoList,
                                        LocalDateTime startPredictionInterval) {
         log.debug("Начало работы метода createPrediction() сервиса PredictionServiceImpl");
@@ -44,7 +43,7 @@ public class PredictionServiceImpl implements PredictionService {
                 fileService.writeToCsvFilePredictionCalendarList(productionCalendarDtoList, startPredictionInterval);
         log.info("Вызов python скрипта следующей командой: {} {} {} {}",
                 command, scriptName, commandInputBalanceDataFilename, commandInputCalendarDataFilename);
-        PredictDto predict;
+        long predictValue;
         try {
             ProcessBuilder processBuilder =
                     new ProcessBuilder(command, scriptName, commandInputBalanceDataFilename, commandInputCalendarDataFilename);
@@ -56,11 +55,11 @@ public class PredictionServiceImpl implements PredictionService {
                     .reduce((str1, str2) -> String.join(",\n", str1, str2))
                     .orElse("");
             log.info("Логи python скрипта:\n{}", rowDataString);
-            predict = balanceMapper.mapListStringToPredictDto(rowData);
+            predictValue = balanceMapper.mapListStringToLong(rowData);
         } catch (IOException e) {
             throw new ExternalCommandException("python скрипт, сообщение - " + e.getMessage());
         }
         log.debug("Окончание работы метода createPrediction() сервиса PredictionServiceImpl");
-        return predict;
+        return predictValue;
     }
 }
