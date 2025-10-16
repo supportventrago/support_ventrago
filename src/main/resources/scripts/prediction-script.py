@@ -5,6 +5,15 @@ import glob, os
 
 warnings.filterwarnings("ignore")
 
+# === Вспомогательные функции ===
+def clean_outliers(series: pd.Series) -> pd.Series:
+    q1 = series.quantile(0.25)
+    q3 = series.quantile(0.75)
+    iqr = q3 - q1
+    upper_bound = q3 + 1.5 * iqr
+    median = series[(series >= q1 - 1.5 * iqr) & (series <= upper_bound)].median()
+    return series.apply(lambda x: median if x > upper_bound else x)
+
 # параметры файлов
 DEFAULT_DATA_FILENAME = "balance-metrics.csv"
 DATA_FILENAME = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DATA_FILENAME
@@ -28,7 +37,7 @@ forecast_count= len(df_forecast.index)
 print("Данные из forecast-metrics.csv файла успешно загружены")
 
 # обучение модели
-df_value = df_balance["Value"]
+df_value = clean_outliers(df_balance["Value"])
 df_risk_coefficient = df_balance["RiskCoefficient"]
 
 model = sm.tsa.statespace.SARIMAX(df_value, exog=df_risk_coefficient, order=(1, 1, 1), seasonal_order=(1, 1, 1, 24),
@@ -43,11 +52,11 @@ forecast = results_model.get_forecast(steps=forecast_count, exog=df_risk_coeffic
 forecast_values = forecast.predicted_mean
 print("Прогноз выполнен успешно")
 
-last_history_metric_balance = int(df_balance["Value"].iloc[-1])
-last_prediction_balance = int(forecast_values.sum())
+forecast_values_sum = int(forecast_values.sum())
+prediction_balance =  forecast_values_sum if forecast_values_sum > 0 else 0
 
 # Вывод outputXXX
-print(f"sumPredictionValue={last_prediction_balance}")
+print(f"sumPredictionValue={prediction_balance}")
 
 # очистка CSV-файлов
 for filename in glob.glob("*.csv"):
