@@ -1,7 +1,6 @@
 package ru.egartech.balancepredictionservice.service;
 
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 
 /**
@@ -28,8 +27,8 @@ public interface BalanceService {
      *
      * @param balanceProvider енам счета по которому будет проводиться анализ
      * @param currentBalance текущее сумма на счета (согласно полученных метрик от сервиса балансов)
-     * @param predict (объект с сырыми значениями прогноза от python скрипта)
+     * @param predictWriteOffValue прогнозное значение списаний от python скрипта
      * @return объект с данными о прогнозируемом балансе и пополнении
      */
-    BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, PredictDto predict);
+    BalanceDto calculateBalance(BalanceProvider balanceProvider, long currentBalance, long predictWriteOffValue);
 }

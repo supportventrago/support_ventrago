@@ -15,7 +15,6 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.exception.ExternalCommandException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
@@ -51,18 +50,18 @@ public class PredictionServiceTest {
 
     private List<BalanceMetricDto> metricDtos;
     private List<ProductionCalendarDto> productionCalendarDtos;
-    private final String command = "python";
-    private final String scriptName = "prediction-script.py";
-    private final String scriptFolder = "src/main/resources/scripts";
+    private static final String COMMAND = "python";
+    private static final String SCRIPT_NAME = "prediction-script.py";
+    private static final String SCRIPT_FOLDER = "src/main/resources/scripts";
 
     @BeforeEach
     void setUp() {
         final Logger logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         logger.setLevel(Level.DEBUG);
 
-        ReflectionTestUtils.setField(predictionService, "command", command);
-        ReflectionTestUtils.setField(predictionService, "scriptName", scriptName);
-        ReflectionTestUtils.setField(predictionService, "scriptFolder", scriptFolder);
+        ReflectionTestUtils.setField(predictionService, "command", COMMAND);
+        ReflectionTestUtils.setField(predictionService, "scriptName", SCRIPT_NAME);
+        ReflectionTestUtils.setField(predictionService, "scriptFolder", SCRIPT_FOLDER);
 
         LocalDateTime now = LocalDateTime.of(LocalDate.now(), LocalTime.of(LocalTime.now().getHour(), 0, 0));
         BalanceMetricDto metricDto1 = new BalanceMetricDto();
@@ -75,6 +74,8 @@ public class PredictionServiceTest {
         metricDto3.setTime(now.minusHours(1));
         metricDto3.setValue(500000L);
         metricDtos = List.of(metricDto1, metricDto2, metricDto3);
+
+        productionCalendarDtos = List.of();
     }
     
     @Test
@@ -93,16 +94,16 @@ public class PredictionServiceTest {
 
         when(fileService.writeToCsvFileBalanceList(any())).thenReturn(balanceDataFilename);
         when(fileService.writeToCsvFilePredictionCalendarList(any(), any())).thenReturn(calendarDataFilename);
-        when(balanceMapper.mapListStringToPredictDto(any())).thenReturn(new PredictDto());
+        when(balanceMapper.mapListStringToLong(any())).thenReturn(0L);
 
         predictionService.createPrediction(metricDtos, productionCalendarDtos, any());
 
         verify(fileService, times(1)).writeToCsvFileBalanceList(any());
         verify(fileService, times(1)).writeToCsvFilePredictionCalendarList(any(), any());
-        verify(balanceMapper, times(1)).mapListStringToPredictDto(any());
+        verify(balanceMapper, times(1)).mapListStringToLong(any());
         List<String> logs = List.of(
                 "Начало работы метода createPrediction() сервиса PredictionServiceImpl",
-                String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, balanceDataFilename, calendarDataFilename),
+                String.join(" ", "Вызов python скрипта следующей командой:", COMMAND, SCRIPT_NAME, balanceDataFilename, calendarDataFilename),
                 "Логи python скрипта:\n",
                 "Окончание работы метода createPrediction() сервиса PredictionServiceImpl"
         );
@@ -135,7 +136,7 @@ public class PredictionServiceTest {
         verify(fileService, times(1)).writeToCsvFilePredictionCalendarList(any(), any());
         List<String> logs = List.of(
                 "Начало работы метода createPrediction() сервиса PredictionServiceImpl",
-                String.join(" ", "Вызов python скрипта следующей командой:", command, scriptName, balanceDataFilename, calendarDataFilename)
+                String.join(" ", "Вызов python скрипта следующей командой:", COMMAND, SCRIPT_NAME, balanceDataFilename, calendarDataFilename)
         );
         assertThat(output).contains(logs);
         assertThat(exception.getMessage()).contains("python скрипт, сообщение - ");

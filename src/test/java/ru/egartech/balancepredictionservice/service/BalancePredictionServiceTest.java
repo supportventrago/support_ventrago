@@ -15,7 +15,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
 import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
-import ru.egartech.balancepredictionservice.dto.PredictDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.dto.enumeration.PredictionStatus;
@@ -70,15 +69,13 @@ public class BalancePredictionServiceTest {
         List<BalanceMetricDto> balanceMetricDtoList = List.of(minBalanceMetricDto, maxBalanceMetricDto);
         List<ProductionCalendarDto> productionCalendarDtoList = List.of();
         List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
-        PredictDto predict = new PredictDto();
-        predict.setLastMetricValue(10000000L);
-        predict.setLastPredictionValue(-1000000L);
+        long predictValue = 10000000L;
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.UP_BALANCE);
 
         when(productionCalendarService.getCalendarBetweenDate(any(), any())).thenReturn(productionCalendarDtoList);
         when(productionCalendarService.getCalendarBetweenStartAndNextWorkday(any())).thenReturn(predictionProductionCalendarDtoList);
-        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predict);
+        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predictValue);
         when(balanceService.calculateBalance(any(), anyLong(), any())).thenReturn(balance);
 
         balancePredictionService.balancePrediction(balanceProvider, null, null);
@@ -121,15 +118,13 @@ public class BalancePredictionServiceTest {
         productionCalendarDto2.setRiskCoefficient(BigDecimal.valueOf(1.3));
         List<ProductionCalendarDto> productionCalendarDtoList = List.of(productionCalendarDto2);
         List<ProductionCalendarDto> predictionProductionCalendarDtoList = List.of();
-        PredictDto predict = new PredictDto();
-        predict.setLastMetricValue(10000000L);
-        predict.setLastPredictionValue(-1000000L);
+        long predictValue = 10000000L;
         BalanceDto balance = new BalanceDto();
         balance.setPredictionStatus(PredictionStatus.NOTHING);
 
         when(productionCalendarService.getCalendarBetweenDate(any(), any())).thenReturn(productionCalendarDtoList);
         when(productionCalendarService.getCalendarBetweenStartAndNextWorkday(any())).thenReturn(predictionProductionCalendarDtoList);
-        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predict);
+        when(predictionService.createPrediction(anyList(), anyList(), any())).thenReturn(predictValue);
         when(balanceService.calculateBalance(any(), anyLong(), any())).thenReturn(balance);
 
         balancePredictionService.balancePrediction(balanceProvider, null, null);
