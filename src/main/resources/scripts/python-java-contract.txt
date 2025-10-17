@@ -1,7 +1,7 @@
 Контракт
 
 1. Скрипт называется prediction-script.py
-2. Используемые сторонние библиотеки pandas, numpy, statsmodels, scipy, warnings, glob, os, sys (отредактировать)
+2. Используемые сторонние библиотеки pandas, statsmodels
 
 Параметры запуска скрипта:
 
