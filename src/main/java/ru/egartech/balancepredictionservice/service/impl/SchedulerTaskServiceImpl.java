@@ -39,13 +39,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void checkBalanceAlfaJob() {
         log.info("Джоба проверки баланса в Альфа-Банке стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.PREDICTION_BALANCE_ALFA);
+        metricRegistry.setStartTimeScheduler(SchedulerType.CHECK_BALANCE_ALFA_JOB);
+        boolean isSuccessfully = false;
         try {
             balancePredictionService.balancePredictionWithSendAccountReplenishment(BalanceProvider.ALFA_BANK);
-            metricRegistry.setStatusScheduler(SchedulerType.PREDICTION_BALANCE_ALFA, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.PREDICTION_BALANCE_ALFA, false);
-            throw new SchedulerException(SchedulerType.PREDICTION_BALANCE_ALFA, e);
+            throw new SchedulerException(SchedulerType.CHECK_BALANCE_ALFA_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.CHECK_BALANCE_ALFA_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.CHECK_BALANCE_ALFA_JOB);
         }
         log.info("Джоба проверки баланса в Альфа-Банке закончила работу");
     }
@@ -53,13 +56,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void fillProductionCalendarJob() {
         log.info("Джоба заполнения производственного календаря стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR);
+        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_JOB);
+        boolean isSuccessfully = false;
         try {
             productionCalendarService.fillCalendarFromNextYear();
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, false);
-            throw new SchedulerException(SchedulerType.FILL_PRODUCTION_CALENDAR, e);
+            throw new SchedulerException(SchedulerType.FILL_PRODUCTION_CALENDAR_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_JOB);
         }
         log.info("Джоба заполнения производственного календаря закончила работу");
     }
@@ -67,13 +73,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void fillProductionCalendarFromCurrentYearJob() {
         log.info("Разовая джоба заполнения производственного календаря за текущий год стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR);
+        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB);
+        boolean isSuccessfully = false;
         try {
             productionCalendarService.fillCalendarFromCurrentYear();
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, false);
-            throw new SchedulerException(SchedulerType.FILL_PRODUCTION_CALENDAR, e);
+            throw new SchedulerException(SchedulerType.FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB);
         }
         log.info("Разовая джоба заполнения производственного календаря за текущий год закончила работу");
     }
@@ -81,13 +90,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void getPeriodicalTransactionAlfaJob() {
         log.info("Джоба получения последних транзакций отработанных по счету в Альфа-Банке стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA);
+        metricRegistry.setStartTimeScheduler(SchedulerType.GET_PERIODICAL_TRANSACTION_ALFA_JOB);
+        boolean isSuccessfully = false;
         try {
             transactionService.getWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, false);
-            throw new SchedulerException(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, e);
+            throw new SchedulerException(SchedulerType.GET_PERIODICAL_TRANSACTION_ALFA_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.GET_PERIODICAL_TRANSACTION_ALFA_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.GET_PERIODICAL_TRANSACTION_ALFA_JOB);
         }
         log.info("Джоба получения последних транзакций отработанных по счету в Альфа-Банке закончила работу");
     }
@@ -95,13 +107,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void fillOldTransactionAlfaJob() {
         log.info("Разовая джоба заполнения транзакций за предыдущий период стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA);
+        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_OLD_TRANSACTION_ALFA_JOB);
+        boolean isSuccessfully = false;
         try {
             transactionService.fillWriteOffTransactionFromExternalService(BalanceProvider.ALFA_BANK);
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, false);
-            throw new SchedulerException(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, e);
+            throw new SchedulerException(SchedulerType.FILL_OLD_TRANSACTION_ALFA_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.FILL_OLD_TRANSACTION_ALFA_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.FILL_OLD_TRANSACTION_ALFA_JOB);
         }
         log.info("Разовая джоба заполнения транзакций за предыдущий период закончила работу");
     }
@@ -109,13 +124,16 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void checkTransferStatusAlfaJob() {
         log.info("Джоба проверки статуса проведения платежей в Альфа банке стартонула");
-        metricRegistry.setStartTimeScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA);
+        metricRegistry.setStartTimeScheduler(SchedulerType.CHECK_TRANSFER_STATUS_ALFA_JOB);
+        boolean isSuccessfully = false;
         try {
             bankIntegrationService.checkTransferStatus(BalanceProvider.ALFA_BANK);
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA, true);
+            isSuccessfully = true;
         } catch (Exception e) {
-            metricRegistry.setStatusScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA, false);
-            throw new SchedulerException(SchedulerType.FILL_TRANSFER_STATUS_ALFA, e);
+            throw new SchedulerException(SchedulerType.CHECK_TRANSFER_STATUS_ALFA_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.CHECK_TRANSFER_STATUS_ALFA_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.CHECK_TRANSFER_STATUS_ALFA_JOB);
         }
         log.info("Джоба проверки статуса проведения платежей в Альфа банке закончила работу");
     }
@@ -123,25 +141,60 @@ public class SchedulerTaskServiceImpl implements SchedulerTaskService {
     @Override
     public void startServiceJob() {
         log.info("Разовая системная джоба при старте сервиса стартонула");
+        metricRegistry.setStartTimeScheduler(SchedulerType.START_SERVICE_JOB);
+        boolean isSuccessfully = false;
+        try {
+            long intervalInSeconds;
 
-        long intervalInSeconds;
+            intervalInSeconds = schedulerUtilService.getDurationByCron(cronPredictionBalanceAlfaScheduler).toSeconds();
+            metricRegistry.setIntervalScheduler(SchedulerType.CHECK_BALANCE_ALFA_JOB, intervalInSeconds);
+            log.info("Крон прогнозирования баланса счета Альфа банка: {} продолжительность: {} сек.",
+                    cronPredictionBalanceAlfaScheduler,
+                    intervalInSeconds);
 
-        intervalInSeconds = schedulerUtilService.getDurationByCron(cronPredictionBalanceAlfaScheduler).toSeconds();
-        metricRegistry.setIntervalScheduler(SchedulerType.PREDICTION_BALANCE_ALFA, intervalInSeconds);
-        log.info("Крон прогнозирования баланса счета Альфа банка: {} продолжительность: {} сек.", cronPredictionBalanceAlfaScheduler, intervalInSeconds);
+            intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillProductionCalendarScheduler).toSeconds();
+            metricRegistry.setIntervalScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_JOB, intervalInSeconds);
+            log.info("Крон заполнения производственного календаря: {} продолжительность: {} сек.",
+                    cronFillProductionCalendarScheduler,
+                    intervalInSeconds);
 
-        intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillProductionCalendarScheduler).toSeconds();
-        metricRegistry.setIntervalScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR, intervalInSeconds);
-        log.info("Крон заполнения производственного календаря: {} продолжительность: {} сек.", cronFillProductionCalendarScheduler, intervalInSeconds);
+            intervalInSeconds = -1;
+            metricRegistry.setIntervalScheduler(SchedulerType.FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB, intervalInSeconds);
+            log.info("Крон заполнения производственного календаря на текущий год: {} продолжительность: {} сек.",
+                    "-",
+                    intervalInSeconds);
 
-        intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillHistoryTransactionAlfaScheduler).toSeconds();
-        metricRegistry.setIntervalScheduler(SchedulerType.FILL_HISTORY_TRANSACTION_ALFA, intervalInSeconds);
-        log.info("Крон получения исторических транзакций списания со счета Альфа банка: {} продолжительность: {} сек.", cronFillHistoryTransactionAlfaScheduler, intervalInSeconds);
+            intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillHistoryTransactionAlfaScheduler).toSeconds();
+            metricRegistry.setIntervalScheduler(SchedulerType.GET_PERIODICAL_TRANSACTION_ALFA_JOB, intervalInSeconds);
+            log.info("Крон получения исторических транзакций списания со счета Альфа банка: {} продолжительность: {} сек.",
+                    cronFillHistoryTransactionAlfaScheduler,
+                    intervalInSeconds);
 
-        intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillTransferStatusAlfaScheduler).toSeconds();
-        metricRegistry.setIntervalScheduler(SchedulerType.FILL_TRANSFER_STATUS_ALFA, intervalInSeconds);
-        log.info("Крон получения статуса трансфера (перевода) со счета на счет в Альфа банке: {} продолжительность: {} сек.", cronFillTransferStatusAlfaScheduler, intervalInSeconds);
+            intervalInSeconds = -1;
+            metricRegistry.setIntervalScheduler(SchedulerType.FILL_OLD_TRANSACTION_ALFA_JOB, intervalInSeconds);
+            log.info("Крон получения исторических транзакций списания за интервал обучения модели со счета Альфа банка: {} продолжительность: {} сек.",
+                    "-",
+                    intervalInSeconds);
 
+            intervalInSeconds = schedulerUtilService.getDurationByCron(cronFillTransferStatusAlfaScheduler).toSeconds();
+            metricRegistry.setIntervalScheduler(SchedulerType.CHECK_TRANSFER_STATUS_ALFA_JOB, intervalInSeconds);
+            log.info("Крон получения статуса трансфера (перевода) со счета на счет в Альфа банке: {} продолжительность: {} сек.",
+                    cronFillTransferStatusAlfaScheduler,
+                    intervalInSeconds);
+
+            intervalInSeconds = -1;
+            metricRegistry.setIntervalScheduler(SchedulerType.START_SERVICE_JOB, intervalInSeconds);
+            log.info("Крон системной джобы при старте приложения: {} продолжительность: {} сек.",
+                    "-",
+                    intervalInSeconds);
+
+            isSuccessfully = true;
+        } catch (Exception e) {
+            throw new SchedulerException(SchedulerType.START_SERVICE_JOB, e);
+        } finally {
+            metricRegistry.setStatusScheduler(SchedulerType.START_SERVICE_JOB, isSuccessfully);
+            metricRegistry.setEndTimeScheduler(SchedulerType.START_SERVICE_JOB);
+        }
         log.info("Разовая системная джоба при старте сервиса закончила работу");
     }
 }

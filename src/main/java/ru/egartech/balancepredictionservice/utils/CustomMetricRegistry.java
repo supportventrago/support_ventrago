@@ -17,101 +17,222 @@ import java.util.concurrent.atomic.AtomicReference;
 @Component
 public class CustomMetricRegistry {
 
-    public static final String SUCCESSFUL = "successful";
-    public static final String UNSUCCESSFUL = "unsuccessful";
-    public static final String START_TIME = "startTime";
-    public static final String STATUS = "status";
-    public static final String INTERVAL = "interval";
+    private static final String CODE_FUNCTION = "code_function";
+    private static final String REPEATABILITY = "repeatability";
 
-    public static final String REPLENISHMENT_OPERATION = "replenishmentOperation";
-    public static final String SUM_REPLENISHMENT_OPERATION = "sumReplenishmentOperation";
-    public static final String BALANCE_PREDICTION_ALFA = "balancePrediction";
-    public static final String PRODUCTION_CALENDAR = "productionCalendar";
-    public static final String PERIODICAL_TRANSACTION_ALFA = "periodicalTransactionAlfa";
-    public static final String TRANSFER_STATUS_ALFA = "transferStatusAlfa";
+    private static final String REPLENISHMENT_OPERATION = "replenishmentOperation";
+    private static final String CHECK_BALANCE_ALFA_JOB = "checkBalanceAlfaJob";
+    private static final String FILL_PRODUCTION_CALENDAR_JOB = "fillProductionCalendarJob";
+    private static final String FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB = "fillProductionCalendarFromCurrentYearJob";
+    private static final String GET_PERIODICAL_TRANSACTION_ALFA_JOB = "getPeriodicalTransactionAlfaJob";
+    private static final String FILL_OLD_TRANSACTION_ALFA_JOB = "fillOldTransactionAlfaJob";
+    private static final String CHECK_TRANSFER_STATUS_ALFA_JOB = "checkTransferStatusAlfaJob";
+    private static final String START_SERVICE_JOB = "startServiceJob";
+    private static final String REGULAR = "regular";
+    private static final String SINGLE = "single";
 
     private final AtomicInteger successfulReplenishmentOperation = new AtomicInteger(0);
     private final AtomicInteger unsuccessfulReplenishmentOperation = new AtomicInteger(0);
     private final AtomicReference<BigDecimal> successfulSumReplenishmentOperation = new AtomicReference<>(BigDecimal.ZERO);
 
-    private final AtomicLong startTimePredictionBalanceAlfaScheduler = new AtomicLong(0);
-    private final AtomicLong startTimeFillProductionCalendarScheduler = new AtomicLong(0);
-    private final AtomicLong startTimeFillHistoryTransactionAlfaScheduler = new AtomicLong(0);
-    private final AtomicLong startTimeFillTransferStatusAlfaScheduler = new AtomicLong(0);
+    private final AtomicLong startTimeCheckBalanceAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeFillProductionCalendarJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeFillProductionCalendarFromCurrentYearJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeGetPeriodicalTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeFillOldTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeCheckTransferStatusAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong startTimeStartServiceJobMetric = new AtomicLong(0);
 
-    private final AtomicInteger statusPredictionBalanceAlfaScheduler = new AtomicInteger(0);
-    private final AtomicInteger statusFillProductionCalendarScheduler = new AtomicInteger(0);
-    private final AtomicInteger statusFillHistoryTransactionAlfaScheduler = new AtomicInteger(0);
-    private final AtomicInteger statusFillTransferStatusAlfaScheduler = new AtomicInteger(0);
+    private final AtomicLong endTimeCheckBalanceAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeFillProductionCalendarJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeFillProductionCalendarFromCurrentYearJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeGetPeriodicalTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeFillOldTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeCheckTransferStatusAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong endTimeStartServiceJobMetric = new AtomicLong(0);
 
-    private final AtomicLong intervalPredictionBalanceAlfaScheduler = new AtomicLong(0);
-    private final AtomicLong intervalFillProductionCalendarScheduler = new AtomicLong(0);
-    private final AtomicLong intervalFillHistoryTransactionAlfaScheduler = new AtomicLong(0);
-    private final AtomicLong intervalFillTransferStatusAlfaScheduler = new AtomicLong(0);
+    private final AtomicLong intervalCheckBalanceAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalFillProductionCalendarJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalFillProductionCalendarFromCurrentYearJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalGetPeriodicalTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalFillOldTransactionAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalCheckTransferStatusAlfaJobMetric = new AtomicLong(0);
+    private final AtomicLong intervalStartServiceJobMetric = new AtomicLong(0);
+
+    private final AtomicInteger statusCheckBalanceAlfaJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusFillProductionCalendarJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusFillProductionCalendarFromCurrentYearJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusGetPeriodicalTransactionAlfaJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusFillOldTransactionAlfaJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusCheckTransferStatusAlfaJobMetric = new AtomicInteger(0);
+    private final AtomicInteger statusStartServiceJobMetric = new AtomicInteger(0);
+
+    private static final String schedulerStartTimeTimestampSecondsGaugeName = "scheduler_start_time_timestamp_seconds";
+    private static final String schedulerEndTimeTimestampSecondsGaugeName = "scheduler_end_time_timestamp_seconds";
+    private static final String schedulerIntervalSecondsGaugeName = "scheduler_interval_seconds";
+    private static final String schedulerStatusGaugeName = "scheduler_status";
+
+    private static final String schedulerStartTimeTimestampSecondsGaugeDescription = "Время последнего запуска шедулера (Unix Timestamp)";
+    private static final String schedulerEndTimeTimestampSecondsGaugeDescription = "Время последнего окончания работы шедулера (Unix Timestamp)";
+    private static final String schedulerIntervalSecondsGaugeDescription = "Интервал шедулера (в секундах)";
+    private static final String schedulerStatusGaugeDescription = "Статус шедулера (1 - отработал корректно, 0 - отработал с ошибкой)";
 
     public CustomMetricRegistry(@Autowired final MeterRegistry meterRegistry) {
         Gauge.builder("replenishment_operation.successful.count", successfulReplenishmentOperation, AtomicInteger::get)
-                .tag(SUCCESSFUL, REPLENISHMENT_OPERATION)
+                .tag(CODE_FUNCTION, REPLENISHMENT_OPERATION)
                 .description("Количество успешных переводов выполненных через сервис интеграции с альфа банком")
                 .register(meterRegistry);
         Gauge.builder("replenishment_operation.unsuccessful.count", unsuccessfulReplenishmentOperation, AtomicInteger::get)
-                .tag(UNSUCCESSFUL, REPLENISHMENT_OPERATION)
+                .tag(CODE_FUNCTION, REPLENISHMENT_OPERATION)
                 .description("Количество не успешных переводов выполненных через сервис интеграции с альфа банком")
                 .register(meterRegistry);
         Gauge.builder("replenishment_operation.successful.sum", successfulSumReplenishmentOperation, summ -> summ.get().doubleValue())
-                .tag(SUCCESSFUL, SUM_REPLENISHMENT_OPERATION)
+                .tag(CODE_FUNCTION, REPLENISHMENT_OPERATION)
                 .description("Сумма денежных средств успешных переводов выполненных через сервис интеграции с альфа банком")
                 .register(meterRegistry);
 
-        Gauge.builder("startTimeBalancePredictionScheduler", startTimePredictionBalanceAlfaScheduler, AtomicLong::get)
-                .tag(START_TIME, BALANCE_PREDICTION_ALFA)
-                .description("Время последнего запуска шедулера прогнозирования баланса счета Альфа банка")
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeCheckBalanceAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_BALANCE_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("startTimeFillProductionCalendarScheduler", startTimeFillProductionCalendarScheduler, AtomicLong::get)
-                .tag(START_TIME, PRODUCTION_CALENDAR)
-                .description("Время последнего запуска шедулера заполнения производственного календаря")
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeFillProductionCalendarJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("startTimePeriodicalTransactionAlfaScheduler", startTimeFillHistoryTransactionAlfaScheduler, AtomicLong::get)
-                .tag(START_TIME, PERIODICAL_TRANSACTION_ALFA)
-                .description("Время последнего запуска шедулера получения последних транзакций отработанных по счету в Альфа-Банке")
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeFillProductionCalendarFromCurrentYearJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("startTimeTransferStatusAlfaScheduler", startTimeFillTransferStatusAlfaScheduler, AtomicLong::get)
-                .tag(START_TIME, TRANSFER_STATUS_ALFA)
-                .description("Время последнего запуска шедулера проверки статуса проведения платежей в Альфа банке")
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeGetPeriodicalTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, GET_PERIODICAL_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeFillOldTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_OLD_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeCheckTransferStatusAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_TRANSFER_STATUS_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStartTimeTimestampSecondsGaugeName, startTimeStartServiceJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, START_SERVICE_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStartTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
 
-        Gauge.builder("statusPredictionBalanceAlfaScheduler", statusPredictionBalanceAlfaScheduler, AtomicInteger::get)
-                .tag(STATUS, TRANSFER_STATUS_ALFA)
-                .description("Статус шедулера прогнозирования баланса счета Альфа банка (1 - отработал корректно, 0 - отработал с ошибкой)")
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeCheckBalanceAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_BALANCE_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("statusFillProductionCalendarScheduler", statusFillProductionCalendarScheduler, AtomicInteger::get)
-                .tag(STATUS, TRANSFER_STATUS_ALFA)
-                .description("Статус шедулера заполнения производственного календаря (1 - отработал корректно, 0 - отработал с ошибкой)")
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeFillProductionCalendarJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("statusFillHistoryTransactionAlfaScheduler", statusFillHistoryTransactionAlfaScheduler, AtomicInteger::get)
-                .tag(STATUS, TRANSFER_STATUS_ALFA)
-                .description("Статус шедулера получения последних транзакций отработанных по счету в Альфа-Банке (1 - отработал корректно, 0 - отработал с ошибкой)")
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeFillProductionCalendarFromCurrentYearJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("statusFillTransferStatusAlfaScheduler", statusFillTransferStatusAlfaScheduler, AtomicInteger::get)
-                .tag(STATUS, TRANSFER_STATUS_ALFA)
-                .description("Статус шедулера проверки статуса проведения платежей в Альфа банке (1 - отработал корректно, 0 - отработал с ошибкой)")
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeGetPeriodicalTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, GET_PERIODICAL_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeFillOldTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_OLD_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeCheckTransferStatusAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_TRANSFER_STATUS_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerEndTimeTimestampSecondsGaugeName, endTimeStartServiceJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, START_SERVICE_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerEndTimeTimestampSecondsGaugeDescription)
                 .register(meterRegistry);
 
-        Gauge.builder("intervalPredictionBalanceAlfaScheduler", intervalPredictionBalanceAlfaScheduler, AtomicLong::get)
-                .tag(INTERVAL, TRANSFER_STATUS_ALFA)
-                .description("Интервал шедулера прогнозирования баланса счета Альфа банка (в секундах)")
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalCheckBalanceAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_BALANCE_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerIntervalSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("intervalFillProductionCalendarScheduler", intervalFillProductionCalendarScheduler, AtomicLong::get)
-                .tag(INTERVAL, TRANSFER_STATUS_ALFA)
-                .description("Интервал шедулера заполнения производственного календаря (в секундах)")
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalFillProductionCalendarJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerIntervalSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("intervalFillHistoryTransactionAlfaScheduler", intervalFillHistoryTransactionAlfaScheduler, AtomicLong::get)
-                .tag(INTERVAL, TRANSFER_STATUS_ALFA)
-                .description("Интервал шедулера получения последних транзакций отработанных по счету в Альфа-Банке (в секундах)")
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalFillProductionCalendarFromCurrentYearJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerIntervalSecondsGaugeDescription)
                 .register(meterRegistry);
-        Gauge.builder("intervalFillTransferStatusAlfaScheduler", intervalFillTransferStatusAlfaScheduler, AtomicLong::get)
-                .tag(INTERVAL, TRANSFER_STATUS_ALFA)
-                .description("Интервал шедулера проверки статуса проведения платежей в Альфа банке (в секундах)")
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalGetPeriodicalTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, GET_PERIODICAL_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerIntervalSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalFillOldTransactionAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, FILL_OLD_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerIntervalSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalCheckTransferStatusAlfaJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, CHECK_TRANSFER_STATUS_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerIntervalSecondsGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerIntervalSecondsGaugeName, intervalStartServiceJobMetric, AtomicLong::get)
+                .tag(CODE_FUNCTION, START_SERVICE_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerIntervalSecondsGaugeDescription)
+                .register(meterRegistry);
+
+        Gauge.builder(schedulerStatusGaugeName, statusCheckBalanceAlfaJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, CHECK_BALANCE_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusFillProductionCalendarJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusFillProductionCalendarFromCurrentYearJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusGetPeriodicalTransactionAlfaJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, GET_PERIODICAL_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusFillOldTransactionAlfaJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, FILL_OLD_TRANSACTION_ALFA_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusCheckTransferStatusAlfaJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, CHECK_TRANSFER_STATUS_ALFA_JOB)
+                .tag(REPEATABILITY, REGULAR)
+                .description(schedulerStatusGaugeDescription)
+                .register(meterRegistry);
+        Gauge.builder(schedulerStatusGaugeName, statusStartServiceJobMetric, AtomicInteger::get)
+                .tag(CODE_FUNCTION, START_SERVICE_JOB)
+                .tag(REPEATABILITY, SINGLE)
+                .description(schedulerStatusGaugeDescription)
                 .register(meterRegistry);
     }
 
@@ -131,10 +252,39 @@ public class CustomMetricRegistry {
 
     public void setStartTimeScheduler(SchedulerType schedulerType) {
         switch (schedulerType) {
-            case PREDICTION_BALANCE_ALFA -> startTimePredictionBalanceAlfaScheduler.set(getUnixTime());
-            case FILL_PRODUCTION_CALENDAR -> startTimeFillProductionCalendarScheduler.set(getUnixTime());
-            case FILL_HISTORY_TRANSACTION_ALFA -> startTimeFillHistoryTransactionAlfaScheduler.set(getUnixTime());
-            case FILL_TRANSFER_STATUS_ALFA -> startTimeFillTransferStatusAlfaScheduler.set(getUnixTime());
+            case CHECK_BALANCE_ALFA_JOB -> startTimeCheckBalanceAlfaJobMetric.set(getUnixTime());
+            case FILL_PRODUCTION_CALENDAR_JOB -> startTimeFillProductionCalendarJobMetric.set(getUnixTime());
+            case FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB -> startTimeFillProductionCalendarFromCurrentYearJobMetric.set(getUnixTime());
+            case GET_PERIODICAL_TRANSACTION_ALFA_JOB -> startTimeGetPeriodicalTransactionAlfaJobMetric.set(getUnixTime());
+            case FILL_OLD_TRANSACTION_ALFA_JOB -> startTimeFillOldTransactionAlfaJobMetric.set(getUnixTime());
+            case CHECK_TRANSFER_STATUS_ALFA_JOB -> startTimeCheckTransferStatusAlfaJobMetric.set(getUnixTime());
+            case START_SERVICE_JOB -> startTimeStartServiceJobMetric.set(getUnixTime());
+            case null, default -> throw new RuntimeException("Передан некорректный енам SchedulerType");
+        }
+    }
+
+    public void setEndTimeScheduler(SchedulerType schedulerType) {
+        switch (schedulerType) {
+            case CHECK_BALANCE_ALFA_JOB -> endTimeCheckBalanceAlfaJobMetric.set(getUnixTime());
+            case FILL_PRODUCTION_CALENDAR_JOB -> endTimeFillProductionCalendarJobMetric.set(getUnixTime());
+            case FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB -> endTimeFillProductionCalendarFromCurrentYearJobMetric.set(getUnixTime());
+            case GET_PERIODICAL_TRANSACTION_ALFA_JOB -> endTimeGetPeriodicalTransactionAlfaJobMetric.set(getUnixTime());
+            case FILL_OLD_TRANSACTION_ALFA_JOB -> endTimeFillOldTransactionAlfaJobMetric.set(getUnixTime());
+            case CHECK_TRANSFER_STATUS_ALFA_JOB -> endTimeCheckTransferStatusAlfaJobMetric.set(getUnixTime());
+            case START_SERVICE_JOB -> endTimeStartServiceJobMetric.set(getUnixTime());
+            case null, default -> throw new RuntimeException("Передан некорректный енам SchedulerType");
+        }
+    }
+
+    public void setIntervalScheduler(SchedulerType schedulerType, long intervalInSeconds) {
+        switch (schedulerType) {
+            case CHECK_BALANCE_ALFA_JOB -> intervalCheckBalanceAlfaJobMetric.set(intervalInSeconds);
+            case FILL_PRODUCTION_CALENDAR_JOB -> intervalFillProductionCalendarJobMetric.set(intervalInSeconds);
+            case FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB -> intervalFillProductionCalendarFromCurrentYearJobMetric.set(intervalInSeconds);
+            case GET_PERIODICAL_TRANSACTION_ALFA_JOB -> intervalGetPeriodicalTransactionAlfaJobMetric.set(intervalInSeconds);
+            case FILL_OLD_TRANSACTION_ALFA_JOB -> intervalFillOldTransactionAlfaJobMetric.set(intervalInSeconds);
+            case CHECK_TRANSFER_STATUS_ALFA_JOB -> intervalCheckTransferStatusAlfaJobMetric.set(intervalInSeconds);
+            case START_SERVICE_JOB -> intervalStartServiceJobMetric.set(intervalInSeconds);
             case null, default -> throw new RuntimeException("Передан некорректный енам SchedulerType");
         }
     }
@@ -142,20 +292,13 @@ public class CustomMetricRegistry {
     public void setStatusScheduler(SchedulerType schedulerType, boolean isSuccessfully) {
         int value = isSuccessfully ? 1 : 0;
         switch (schedulerType) {
-            case PREDICTION_BALANCE_ALFA -> statusPredictionBalanceAlfaScheduler.set(value);
-            case FILL_PRODUCTION_CALENDAR -> statusFillProductionCalendarScheduler.set(value);
-            case FILL_HISTORY_TRANSACTION_ALFA -> statusFillHistoryTransactionAlfaScheduler.set(value);
-            case FILL_TRANSFER_STATUS_ALFA -> statusFillTransferStatusAlfaScheduler.set(value);
-            case null, default -> throw new RuntimeException("Передан некорректный енам SchedulerType");
-        }
-    }
-
-    public void setIntervalScheduler(SchedulerType schedulerType, long intervalInSeconds) {
-        switch (schedulerType) {
-            case PREDICTION_BALANCE_ALFA -> intervalPredictionBalanceAlfaScheduler.set(intervalInSeconds);
-            case FILL_PRODUCTION_CALENDAR -> intervalFillProductionCalendarScheduler.set(intervalInSeconds);
-            case FILL_HISTORY_TRANSACTION_ALFA -> intervalFillHistoryTransactionAlfaScheduler.set(intervalInSeconds);
-            case FILL_TRANSFER_STATUS_ALFA -> intervalFillTransferStatusAlfaScheduler.set(intervalInSeconds);
+            case CHECK_BALANCE_ALFA_JOB -> statusCheckBalanceAlfaJobMetric.set(value);
+            case FILL_PRODUCTION_CALENDAR_JOB -> statusFillProductionCalendarJobMetric.set(value);
+            case FILL_PRODUCTION_CALENDAR_FROM_CURRENT_YEAR_JOB -> statusFillProductionCalendarFromCurrentYearJobMetric.set(value);
+            case GET_PERIODICAL_TRANSACTION_ALFA_JOB -> statusGetPeriodicalTransactionAlfaJobMetric.set(value);
+            case FILL_OLD_TRANSACTION_ALFA_JOB -> statusFillOldTransactionAlfaJobMetric.set(value);
+            case CHECK_TRANSFER_STATUS_ALFA_JOB -> statusCheckTransferStatusAlfaJobMetric.set(value);
+            case START_SERVICE_JOB -> statusStartServiceJobMetric.set(value);
             case null, default -> throw new RuntimeException("Передан некорректный енам SchedulerType");
         }
     }
