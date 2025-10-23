@@ -15,7 +15,7 @@ public class SchedulerService {
     private final SchedulerTaskService schedulerTaskService;
 
     @Scheduled(cron = "${application.scheduler.alfa.balance.predict-balance-job}")
-    @SchedulerLock(name = "fillOldTransactionAlfaJobAndCheckBalanceAlfaJob",
+    @SchedulerLock(name = "checkBalanceAlfaJob",
             lockAtLeastFor = "${application.scheduler.alfa.balance.lock-at-least-for}",
             lockAtMostFor = "${application.scheduler.alfa.balance.lock-at-most-for}")
     public void checkBalanceAlfaJob() {
@@ -38,7 +38,7 @@ public class SchedulerService {
     }
 
     @Scheduled(cron = "${application.scheduler.alfa.transaction.get-transaction-job}")
-    @SchedulerLock(name = "getPeriodicalTransactionAlfaJob",
+    @SchedulerLock(name = "getTransactionAlfaJob",
             lockAtLeastFor = "${application.scheduler.alfa.transaction.lock-at-least-for}",
             lockAtMostFor = "${application.scheduler.alfa.transaction.lock-at-most-for}")
     public void getPeriodicalTransactionAlfaJob() {
@@ -46,7 +46,7 @@ public class SchedulerService {
     }
 
     @Scheduled(initialDelay = 0)
-    @SchedulerLock(name = "fillOldTransactionAlfaJobAndCheckBalanceAlfaJob",
+    @SchedulerLock(name = "getTransactionAlfaJob",
             lockAtMostFor = "PT10M")
     public void fillOldTransactionAlfaJob() {
         schedulerTaskService.fillOldTransactionAlfaJob();
