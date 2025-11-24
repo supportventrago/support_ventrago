@@ -81,8 +81,8 @@ application:
       send-notification: ${NOTIFICATION_SERVICE_SEND_NOTIFICATION_PATH:/api/v1/notification-about-balance}
     bank-integration-service:
       base-url: ${BANK_INTEGRATION_SERVICE_BASE_URL}
-      create-transfer-path: ${BANK_INTEGRATION_SERVICE_CREATE_TRANSFER_PATH:/api/v1/transfer/transfers}
-      get-transfer-by-id-path: ${BANK_INTEGRATION_SERVICE_GET_TRANSFER_BY_ID_PATH:/api/v1/transfer/transfers/{id}}
+      create-transfer-path: ${BANK_INTEGRATION_SERVICE_CREATE_TRANSFER_PATH:/api/v1/transfer/payment}
+      get-transfer-by-id-path: ${BANK_INTEGRATION_SERVICE_GET_TRANSFER_BY_ID_PATH:/api/v1/transfer/payment/{transactionId}/status}
     production-calendar:
       base-url: ${PRODUCTION_CALENDAR_BASE_URL:https://isdayoff.ru}
       get-data: ${PRODUCTION_CALENDAR_GET_DATA_PATH:/api/getdata}
