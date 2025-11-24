@@ -14,6 +14,7 @@ import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.mapper.TransferMapper;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferStatusResponseModel;
 import ru.egartech.balancepredictionservice.repository.TransferRepository;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 import ru.egartech.balancepredictionservice.utils.CustomMetricRegistry;
@@ -61,12 +62,15 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
                 transferRepository.findAllByParams(balanceProvider, List.of(TransferStatus.PENDING));
         if (!transfers.isEmpty()) {
             transfers.forEach(transfer -> {
-                TransferResponseModel model = bankIntegrationServiceClient.getTransferById(transfer.getTransferId());
-                transfer.setStatus(model.getStatus());
-                if (List.of(TransferStatus.FAILED, TransferStatus.REJECTED).contains(model.getStatus())) {
+                TransferStatusResponseModel model =
+                        bankIntegrationServiceClient.getTransferByTransactionId(transfer.getTransferId());
+                TransferStatus transferStatus =
+                        transferMapper.mapBankStatusEnumToTransferStatusEnum(model.getBankStatus());
+                transfer.setStatus(transferStatus);
+                if (List.of(TransferStatus.FAILED, TransferStatus.REJECTED).contains(transferStatus)) {
                     metricRegistry.incrementUnsuccessfulReplenishmentOperation();
                 }
-                if (TransferStatus.COMPLETED.equals(model.getStatus())) {
+                if (TransferStatus.COMPLETED.equals(transferStatus)) {
                     metricRegistry.incrementSuccessfulReplenishmentOperation();
                     metricRegistry.setSuccessfulSumReplenishmentOperation(transfer.getAmount());
                 }

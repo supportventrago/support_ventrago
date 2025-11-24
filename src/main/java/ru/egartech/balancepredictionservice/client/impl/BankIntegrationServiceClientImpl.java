@@ -13,6 +13,7 @@ import ru.egartech.balancepredictionservice.client.BankIntegrationServiceClient;
 import ru.egartech.balancepredictionservice.exception.WebClientException;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferRequestModel;
 import ru.egartech.balancepredictionservice.model.bankintegration.TransferResponseModel;
+import ru.egartech.balancepredictionservice.model.bankintegration.TransferStatusResponseModel;
 import ru.egartech.balancepredictionservice.utils.MessageUtilService;
 
 import java.time.Duration;
@@ -70,13 +71,13 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
     }
 
     @Override
-    public TransferResponseModel getTransferById(UUID externalTransferId) {
+    public TransferStatusResponseModel getTransferByTransactionId(UUID transactionId) {
         log.info("Выполняется вызов к внешнему сервису BankIntegrationService {}{}", baseUrl, getTransferByIdPath);
-        log.info("Параметры запроса externalTransferId={}", externalTransferId);
-        TransferResponseModel response = webClient.get()
+        log.info("Параметры запроса transactionId={}", transactionId);
+        TransferStatusResponseModel response = webClient.get()
                 .uri(baseUrl, uriBuilder -> uriBuilder
                         .path(getTransferByIdPath)
-                        .build(externalTransferId))
+                        .build(transactionId))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         error -> Mono.error(new WebClientException(
@@ -85,7 +86,7 @@ public class BankIntegrationServiceClientImpl implements BankIntegrationServiceC
                                         getTransferByIdPath,
                                         error.statusCode().toString())
                         )))
-                .bodyToMono(new ParameterizedTypeReference<TransferResponseModel>() {})
+                .bodyToMono(new ParameterizedTypeReference<TransferStatusResponseModel>() {})
                 .retryWhen(Retry.backoff(retriesCount, Duration.ofSeconds(3))
                         .jitter(0.2)
                         .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> {
