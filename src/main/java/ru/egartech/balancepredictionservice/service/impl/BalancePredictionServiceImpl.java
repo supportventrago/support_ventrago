@@ -3,6 +3,7 @@ package ru.egartech.balancepredictionservice.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import ru.egartech.balancepredictionservice.dto.BalanceDto;
@@ -10,6 +11,7 @@ import ru.egartech.balancepredictionservice.dto.BalanceMetricDto;
 import ru.egartech.balancepredictionservice.dto.IntervalForGetTransactionDto;
 import ru.egartech.balancepredictionservice.dto.ProductionCalendarDto;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
+import ru.egartech.balancepredictionservice.exception.RestException;
 import ru.egartech.balancepredictionservice.mapper.BalanceMapper;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
@@ -20,8 +22,11 @@ import ru.egartech.balancepredictionservice.service.PredictionService;
 import ru.egartech.balancepredictionservice.service.ProductionCalendarService;
 import ru.egartech.balancepredictionservice.service.TransactionService;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -61,6 +66,23 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         log.info("Окончание принудительного вызова бизнес-процесса прогнозирования баланса для {} из REST ендпойнта", balanceProvider);
         log.debug("Окончание работы метода balancePredictionWeb() сервиса BalancePredictionService для счета в {}", balanceProvider);
         return response;
+    }
+
+    @Override
+    public String testTransferIntegration(BigDecimal amount, UUID transferId) {
+        log.info("Начало работы метода проверки интеграции с Альфа банком");
+        String result;
+        if (Objects.nonNull(amount) && Objects.isNull(transferId)) {
+            log.info("Сумма перевода = {}", amount);
+            result = bankIntegrationService.testTransferIntegrationCreateTransfer(amount);
+        } else if (Objects.isNull(amount) && Objects.nonNull(transferId)) {
+            log.info("Идентификатор трансфера = {}", transferId);
+            result = bankIntegrationService.testTransferIntegrationGetStatus(transferId);
+        } else {
+            throw new RestException("Неверно переданы входные данные", HttpStatus.BAD_REQUEST);
+        }
+        log.info("Окончание работы метода проверки интеграции с Альфа банком");
+        return result;
     }
 
     public BalanceDto balancePrediction(BalanceProvider balanceProvider,

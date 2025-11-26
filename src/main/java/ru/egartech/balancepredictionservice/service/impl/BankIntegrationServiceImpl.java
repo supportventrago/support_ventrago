@@ -19,6 +19,7 @@ import ru.egartech.balancepredictionservice.repository.TransferRepository;
 import ru.egartech.balancepredictionservice.service.BankIntegrationService;
 import ru.egartech.balancepredictionservice.utils.CustomMetricRegistry;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -81,5 +82,17 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
             log.info("В БД отсутствуют трансферы со статусом {}", TransferStatus.PENDING);
         }
         log.debug("Окончание работы метода checkTransferStatus() сервиса BankIntegrationService");
+    }
+
+    @Override
+    public String testTransferIntegrationCreateTransfer(BigDecimal amount) {
+            TransferRequestModel request = new TransferRequestModel();
+            request.setAmount(amount);
+            return bankIntegrationServiceClient.createTransfer(request).toString();
+    }
+
+    @Override
+    public String testTransferIntegrationGetStatus(UUID transferId) {
+        return bankIntegrationServiceClient.getTransferByTransactionId(transferId).toString();
     }
 }

@@ -10,7 +10,9 @@ import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 import ru.egartech.balancepredictionservice.service.BalancePredictionService;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +28,13 @@ public class PredictionBalanceController {
         BalanceResponseModel balanceResponseModel =
                 balancePredictionService.balancePredictionWeb(balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
         return ResponseEntity.ok(balanceResponseModel);
+    }
+
+    @Deprecated
+    @GetMapping("/test-transfer-integration")
+    public ResponseEntity<String> testTransferIntegration(@RequestParam(name = "amount", required = false) BigDecimal amount,
+                                                          @RequestParam(name = "transferId", required = false) UUID transferId) {
+        return ResponseEntity.ok(balancePredictionService.testTransferIntegration(amount, transferId));
     }
 
 }

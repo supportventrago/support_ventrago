@@ -4,7 +4,9 @@ import org.springframework.lang.Nullable;
 import ru.egartech.balancepredictionservice.dto.enumeration.BalanceProvider;
 import ru.egartech.balancepredictionservice.model.web.BalanceResponseModel;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public interface BalancePredictionService {
 
@@ -26,4 +28,13 @@ public interface BalancePredictionService {
     BalanceResponseModel balancePredictionWeb(BalanceProvider balanceProvider,
                                               @Nullable LocalDateTime startIntervalForGetTransaction,
                                               @Nullable LocalDateTime endIntervalForGetTransaction);
+
+    /**
+     *  Метод для тестирования интеграции с альфа-банком
+     *  Не рекомендован к использованию, реализован только для теста по просьбе заказчика
+     *
+     * @param amount сумма перевода
+     */
+    @Deprecated
+    String testTransferIntegration(@Nullable BigDecimal amount, @Nullable UUID transferId);
 }
