@@ -105,9 +105,9 @@ public class PredictionServiceImpl implements PredictionService {
             throw new ExternalCommandException("python скрипт, сообщение - " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
+            throw new ExternalCommandException("Выполнение скрипта было принудительно прервано" + e.getMessage());
         } catch (TimeoutException e) {
-            throw new RuntimeException(e);
+            throw new ExternalCommandException("Ошибка по таймауту: " + e.getMessage());
         }
         log.debug("Окончание работы метода createPrediction() сервиса PredictionServiceImpl");
         return predictValue;
