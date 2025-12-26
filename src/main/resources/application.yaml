@@ -114,3 +114,4 @@ application:
 
   python:
     script-name: prediction-script.py
+    timeout-seconds: 240
