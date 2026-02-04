@@ -58,9 +58,9 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
     public void checkTransferStatus(BalanceProvider balanceProvider) {
         log.debug("Начало работы метода checkTransferStatus() сервиса BankIntegrationService");
         log.info("Получение из БД списка трансферов со статусом {} (ожидание подтверждения перевода)",
-                TransferStatus.PENDING );
+                TransferStatus.CREATED );
         List<TransferEntity> transfers =
-                transferRepository.findAllByParams(balanceProvider, List.of(TransferStatus.PENDING));
+                transferRepository.findAllByParams(balanceProvider, List.of(TransferStatus.CREATED));
         if (!transfers.isEmpty()) {
             transfers.forEach(transfer -> {
                 TransferStatusResponseModel model =
@@ -79,7 +79,7 @@ public class BankIntegrationServiceImpl implements BankIntegrationService {
             transferRepository.saveAll(transfers);
             log.info("Произведено обновление статуса у {} трансфера(ов)", transfers.size());
         } else {
-            log.info("В БД отсутствуют трансферы со статусом {}", TransferStatus.PENDING);
+            log.info("В БД отсутствуют трансферы со статусом {}", TransferStatus.CREATED);
         }
         log.debug("Окончание работы метода checkTransferStatus() сервиса BankIntegrationService");
     }
