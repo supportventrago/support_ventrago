@@ -97,7 +97,8 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
         endIntervalForGetTransaction = intervalForGetTransactionDto.getEndIntervalForGetTransaction();
         startIntervalForGetTransaction = intervalForGetTransactionDto.getStartIntervalForGetTransaction();
 
-        log.info("Получение списаний со счета из BalanceService");
+        log.info("Получение списаний со счета из BalanceService. balanceProvider={}, startInterval={}, endInterval={}",
+                balanceProvider, startIntervalForGetTransaction, endIntervalForGetTransaction);
         List<BalanceMetricDto> balanceMetricDtoList = transactionService.getAggregatedWriteOffMetricList(
                 balanceProvider,
                 startIntervalForGetTransaction,
@@ -115,15 +116,16 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
                         productionCalendarDto.getDate().equals(balanceMetricDto.getTime().toLocalDate()))
                 .forEach(productionCalendarDto ->
                         balanceMetricDto.setRiskCoefficient(productionCalendarDto.getRiskCoefficient())));
-        log.info("Метрики обогащенные коэффициентами риска {}...", balanceMetricDtoList.stream().limit(10).toList());
+        log.info("Метрики обогащенные коэффициентами риска List<BalanceMetricDto>={}", balanceMetricDtoList);
 
         log.info("Получение временной отметки начала прогнозного периода");
         LocalDateTime startPredictionInterval = endIntervalForGetTransaction.plusSeconds(step);
-        log.info("Временная отметка начала прогнозного периода {}", startPredictionInterval);
+        log.info("Временная отметка начала прогнозного периода: {}", startPredictionInterval);
 
         log.info("Анализ производственного календаря для получения периода прогнозирования");
         List<ProductionCalendarDto> predictionProductionCalendarDtoList =
                 productionCalendarService.getCalendarBetweenStartAndNextWorkday(startPredictionInterval.toLocalDate());
+        log.info("Производственный календарь. List<ProductionCalendarDto>={}", predictionProductionCalendarDtoList);
         log.info("Интервал периода прогнозирования определен");
 
         log.info("Анализ данных и построение прогнозов");
