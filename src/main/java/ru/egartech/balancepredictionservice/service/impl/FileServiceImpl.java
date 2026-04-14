@@ -60,7 +60,7 @@ public class FileServiceImpl implements FileService {
         String fullPath = csvFilePath + SLASH + csvFullFileName;
         log.info("Начат процесс сохранения данных в csv файл по пути {}", fullPath);
         String content = String.join("\n", stringList);
-        log.info("CSV export, fileName={}, [{}]:\n{}", csvFullFileName, title, content);
+        log.info("CSV export, fileName={}, \n{}\n{}", csvFullFileName, title, content);
         File csvOutputFile = new File(fullPath);
         try (PrintWriter pw = new PrintWriter(csvOutputFile)) {
             pw.println(title);
