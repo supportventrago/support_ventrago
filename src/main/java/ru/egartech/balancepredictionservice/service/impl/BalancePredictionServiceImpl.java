@@ -119,7 +119,7 @@ public class BalancePredictionServiceImpl implements BalancePredictionService {
 
         log.info("Получение временной отметки начала прогнозного периода");
         LocalDateTime startPredictionInterval = endIntervalForGetTransaction.plusSeconds(step);
-        log.info("Временная отметка начала прогнозного периода {}", startPredictionInterval);
+        log.info("Временная отметка начала прогнозного периода: {}", startPredictionInterval);
 
         log.info("Анализ производственного календаря для получения периода прогнозирования");
         List<ProductionCalendarDto> predictionProductionCalendarDtoList =
